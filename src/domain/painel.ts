@@ -1,7 +1,6 @@
-import { CATALOGO } from './catalogo';
 import { diasEntre, diaNumero, somarDias, somarMeses } from './datas';
 import { pontoAtual, pontosKm, ritmo, type Ritmo } from './km';
-import type { AjustePlano, Config, Dados, IsoDate, ItemCatalogo, PontoKm, Servico } from './types';
+import type { AjustePlano, Catalogo, Config, Dados, IsoDate, ItemCatalogo, PontoKm, Servico } from './types';
 
 export type Estado = 'vencida' | 'em_breve' | 'sem_historico' | 'em_dia' | 'sem_intervalo';
 
@@ -183,14 +182,14 @@ function ocorrencias12m(s: SituacaoItem, r: Ritmo, hoje: IsoDate): number {
   return 1 + Math.floor((HORIZONTE_DIAS - primeiro) / periodo);
 }
 
-export function calcularPainel(dados: Dados, hoje: IsoDate): Painel {
+export function calcularPainel(dados: Dados, hoje: IsoDate, catalogo: Catalogo): Painel {
   const pontos = pontosKm(dados);
   const atual = pontoAtual(pontos);
   const kmAtual = atual?.km ?? null;
   const r = ritmo(pontos, dados.config.kmPorMesEstimado);
   const ajustes = new Map(dados.ajustes.map((a) => [a.itemId, a]));
 
-  const itens = CATALOGO
+  const itens = catalogo.itens
     .filter((i) => itemAtivo(i, ajustes.get(i.id), dados.config))
     .map((i) => situacaoItem(i, ajustes.get(i.id), dados, kmAtual, r, hoje))
     .sort(compararPrioridade);

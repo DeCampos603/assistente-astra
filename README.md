@@ -18,4 +18,9 @@ npm run dev     # http://localhost:5173/assistente-astra/
 npm run build
 ```
 
-Publicação automática no GitHub Pages a cada push na `main` (`.github/workflows/pages.yml`).
+Publicação: Netlify conectado ao repositório (`netlify.toml`, roda os testes antes). O workflow do GitHub Pages fica até o Netlify estar no ar.
+
+## Licenças e modelos
+
+- O app só abre com licença assinada (ver `LICENCAS.md`).
+- Plano de manutenção por modelo em `src/domain/catalogo.ts` (genérico + Astra). A licença define o modelo.

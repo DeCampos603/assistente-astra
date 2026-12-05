@@ -23,6 +23,12 @@ export interface ItemCatalogo {
   nota?: string;
 }
 
+export interface Catalogo {
+  id: string;
+  nome: string;
+  itens: readonly ItemCatalogo[];
+}
+
 /** Ajuste do usuário sobre um item do catálogo. */
 export interface AjustePlano {
   itemId: string;

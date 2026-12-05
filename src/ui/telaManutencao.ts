@@ -1,4 +1,4 @@
-import { CATALOGO, itemCatalogo } from '../domain/catalogo';
+import { itemCatalogo } from '../domain/catalogo';
 import { formatarData } from '../domain/datas';
 import { formatarKm, formatarReais, kmDeTexto, reaisParaCentavos } from '../domain/formato';
 import { itemAtivo, type SituacaoItem } from '../domain/painel';
@@ -47,13 +47,14 @@ function cartao(s: SituacaoItem, i: number): Bruto {
 }
 
 export function telaManutencao(params: URLSearchParams): Bruto {
-  const { painel, dados } = atual();
+  const { painel, dados, catalogo } = atual();
   const f = (FILTROS.find(([k]) => k === params.get('f'))?.[0] ?? 'todos') as Filtro;
   const lista = filtrar(painel.itens, f);
   const ajustes = new Map(dados.ajustes.map((a) => [a.itemId, a]));
-  const inativos = CATALOGO.filter((i) => !itemAtivo(i, ajustes.get(i.id), dados.config));
+  const inativos = catalogo.itens.filter((i) => !itemAtivo(i, ajustes.get(i.id), dados.config));
   return html`
     <nav class="filtros">${FILTROS.map(([k, r]) => html`<a class="chip-filtro ${k === f ? 'ativo' : ''}" href="#manutencao?f=${k}">${r} <b>${filtrar(painel.itens, k).length}</b></a>`)}</nav>
+    <p class="sub">Plano: ${catalogo.nome}</p>
     ${lista.length ? html`<ul class="lista-cartoes">${lista.map(cartao)}</ul>` : html`<p class="sub centro">Nenhum item neste filtro.</p>`}
     ${inativos.length ? html`<details class="cartao"><summary>Itens desativados (${inativos.length})</summary>
       <ul class="lista">${inativos.map((i) => html`<li class="linha-item linha-acoes"><span>${i.nome}</span><button class="btn mini" data-acao="item-reativar" data-id="${i.id}">Reativar</button></li>`)}</ul></details>` : ''}`;
@@ -76,7 +77,7 @@ export async function itemReativar(id: string): Promise<void> {
 }
 
 export async function itemAjustar(id: string): Promise<void> {
-  const item = itemCatalogo(id);
+  const item = itemCatalogo(atual().catalogo, id);
   if (!item) return;
   const a = atual().dados.ajustes.find((x) => x.itemId === id);
   const padraoKm = [item.km && `${formatarKm(item.km)} normal`, item.kmSevero && `${formatarKm(item.kmSevero)} severo`, item.kmGnv && `${formatarKm(item.kmGnv)} com GNV`].filter(Boolean).join(', ') || 'nenhum';

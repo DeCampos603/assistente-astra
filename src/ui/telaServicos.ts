@@ -1,5 +1,5 @@
 import { novoId } from '../data/repo';
-import { CATALOGO, itemCatalogo } from '../domain/catalogo';
+import { itemCatalogo } from '../domain/catalogo';
 import { dataValida, diaNumero, formatarData, hojeLocal } from '../domain/datas';
 import { formatarKm, formatarReais, kmDeTexto, reaisParaCentavos } from '../domain/formato';
 import type { Servico } from '../domain/types';
@@ -8,7 +8,6 @@ import { confirmar, formulario } from './dialogo';
 import { html, type Bruto } from './html';
 import { ICONES } from './icones';
 
-const SISTEMAS = [...new Set(CATALOGO.map((i) => i.sistema))];
 
 const ordenar = (a: Servico, b: Servico): number =>
   (b.data ? diaNumero(b.data) : -1) - (a.data ? diaNumero(a.data) : -1) || b.km - a.km;
@@ -20,7 +19,7 @@ export function telaServicos(): Bruto {
     ${servicos.length ? html`<ul class="lista-cartoes">${servicos.map((s, i) => html`<li class="cartao item" style="--i:${i}">
       <div class="item-topo"><div><strong class="mono">${formatarKm(s.km)}</strong> <span class="sub">${formatarData(s.data)}</span>${s.oficina ? html`<div class="sub">${s.oficina}</div>` : ''}</div>
         <strong class="mono">${s.valorCentavos ? formatarReais(s.valorCentavos) : ''}</strong></div>
-      ${s.itens.length ? html`<div>${s.itens.map((id) => itemCatalogo(id)?.nome ?? id).join(', ')}</div>` : ''}
+      ${s.itens.length ? html`<div>${s.itens.map((id) => itemCatalogo(atual().catalogo, id)?.nome ?? id).join(', ')}</div>` : ''}
       ${s.descricao ? html`<div class="sub">${s.descricao}</div>` : ''}
       ${s.data ? '' : html`<div class="sub alerta">Sem data: edite e informe para contar os prazos em meses.</div>`}
       <div class="acoes"><button class="btn mini" data-acao="servico-editar" data-id="${s.id}" aria-label="Editar">${ICONES.editar} Editar</button>
@@ -30,13 +29,15 @@ export function telaServicos(): Bruto {
 
 function campos(s: Partial<Servico>): Bruto {
   const marcados = new Set(s.itens ?? []);
+  const { catalogo } = atual();
+  const SISTEMAS = [...new Set(catalogo.itens.map((i) => i.sistema))];
   return html`
     <label>Data<input name="data" type="date" value="${s.data ?? ''}" max="${hojeLocal()}"></label>
     <p class="sub">Deixe a data vazia só se não souber (os prazos em meses não serão contados).</p>
     <label>Km<input name="km" inputmode="numeric" required value="${s.km ?? ''}"></label>
     <fieldset><legend>Itens do plano feitos</legend>
       ${SISTEMAS.map((sis) => {
-        const itens = CATALOGO.filter((i) => i.sistema === sis);
+        const itens = catalogo.itens.filter((i) => i.sistema === sis);
         const algum = itens.some((i) => marcados.has(i.id));
         return html`<details ${algum ? 'open' : ''}><summary>${sis}</summary>
           ${itens.map((i) => html`<label class="check"><input type="checkbox" name="itens" value="${i.id}" ${marcados.has(i.id) ? 'checked' : ''}> ${i.nome}</label>`)}

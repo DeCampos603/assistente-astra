@@ -1,4 +1,4 @@
-import type { ItemCatalogo } from './types';
+import type { Catalogo, ItemCatalogo } from './types';
 
 /**
  * Plano de manutenção do Astra 2.0 8V Flex + GNV.
@@ -6,7 +6,7 @@ import type { ItemCatalogo } from './types';
  * GM09 = plano GM 2009, GNV = setor de GNV, PR = prática de oficina (não é do fabricante),
  * Dono = decisão do proprietário. Itens de verificação semanal ficam fora (não dependem de km).
  */
-export const CATALOGO: readonly ItemCatalogo[] = [
+const ITENS_ASTRA: readonly ItemCatalogo[] = [
   // Motor
   { id: 'oleo_motor', sistema: 'Motor', nome: 'Óleo do motor', acao: 'trocar', km: 15000, meses: 12, kmSevero: 7500, mesesSevero: 6, risco: 5, fonte: 'MP' },
   { id: 'filtro_oleo', sistema: 'Motor', nome: 'Filtro de óleo', acao: 'trocar', km: 15000, meses: 12, kmSevero: 7500, mesesSevero: 6, risco: 4, fonte: 'MP / PR', nota: 'Manual: a cada 2 trocas de óleo. Sugestão: toda troca.' },
@@ -65,8 +65,39 @@ export const CATALOGO: readonly ItemCatalogo[] = [
   { id: 'gnv_kit', sistema: 'GNV', nome: 'Redutor, bicos, mangueiras, válvulas e regulagem', acao: 'verificar', km: 10000, risco: 4, fonte: 'GNV / PR' },
 ];
 
-const POR_ID = new Map(CATALOGO.map((i) => [i.id, i]));
+export const CATALOGO_ASTRA: Catalogo = {
+  id: 'astra-2007-flex-gnv',
+  nome: 'Chevrolet Astra 2.0 8V Flex (2003-2011)',
+  itens: ITENS_ASTRA,
+};
 
-export function itemCatalogo(id: string): ItemCatalogo | undefined {
-  return POR_ID.get(id);
+/** Ajustes do plano genérico em relação ao do Astra (o Astra serve de base por ter fonte documentada). */
+const AJUSTES_GENERICO: Record<string, Partial<ItemCatalogo>> = {
+  correia_dentada: { km: 60000, meses: 48, nota: 'Varia muito entre motores (40.000 a 100.000 km). Confirme no manual do seu carro; alguns usam corrente.' },
+  bomba_agua: { km: 60000, meses: 48 },
+  velas: { nota: 'Confirme o modelo e a folga no manual.' },
+  liquido_arrefecimento: { nota: 'Use o aditivo indicado no manual.' },
+  oleo_cambio: { nome: 'Nível do óleo do câmbio', nota: 'Câmbio automático: confirme o intervalo de troca no manual.' },
+};
+
+export const CATALOGO_GENERICO: Catalogo = {
+  id: 'generico',
+  nome: 'Plano genérico (carro de passeio)',
+  itens: ITENS_ASTRA.map((i) => ({
+    ...i,
+    fonte: i.sistema === 'GNV' ? i.fonte : 'Genérico',
+    nota: undefined,
+    ...AJUSTES_GENERICO[i.id],
+  })),
+};
+
+export const CATALOGOS: readonly Catalogo[] = [CATALOGO_GENERICO, CATALOGO_ASTRA];
+
+/** Catálogo pelo id; id desconhecido cai no genérico para o app nunca ficar sem plano. */
+export function obterCatalogo(id: string | undefined): Catalogo {
+  return CATALOGOS.find((c) => c.id === id) ?? CATALOGO_GENERICO;
+}
+
+export function itemCatalogo(catalogo: Catalogo, id: string): ItemCatalogo | undefined {
+  return catalogo.itens.find((i) => i.id === id);
 }

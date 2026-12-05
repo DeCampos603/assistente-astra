@@ -1,0 +1,21 @@
+# Assistente Astra
+
+App pessoal (PWA) de custos e manutenção do Chevrolet Astra 2.0 8V Flex + GNV. Planejamento completo em `PLANEJAMENTO.md` (fora deste repositório).
+
+## Como funciona
+
+- **Dados só no aparelho** (IndexedDB via Dexie). Nada pessoal vai para o repositório. Backup em JSON na aba *Mais*.
+- **Nada derivado é gravado.** `src/domain/painel.ts` calcula km atual, estados, fila, datas previstas, custo por km e previsão a partir das leituras, serviços, abastecimentos e do catálogo. Editar ou apagar qualquer lançamento recalcula tudo.
+- **Km atual** = leitura válida mais recente (manual, serviço ou abastecimento). Valor menor que o anterior pergunta se é correção; salto acima de 3x a média de km/dia (e > 500 km), ou > 1.000 km/dia sem média, pede confirmação (`src/domain/km.ts`).
+- **Catálogo** em `src/domain/catalogo.ts`, com selo de fonte por item. Intervalo vale o que vencer primeiro (km ou meses); perfil severo e GNV usam o menor intervalo aplicável; ajustes do usuário sobrepõem o catálogo.
+
+## Desenvolvimento
+
+```bash
+npm ci
+npm test        # testes do domínio e do banco
+npm run dev     # http://localhost:5173/assistente-astra/
+npm run build
+```
+
+Publicação automática no GitHub Pages a cada push na `main` (`.github/workflows/pages.yml`).

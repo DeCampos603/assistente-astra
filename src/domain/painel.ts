@@ -22,6 +22,8 @@ export interface SituacaoItem {
   /** Sem data no último serviço, o prazo em meses não pôde ser aplicado. */
   semDataServico: boolean;
   custoEstimadoCentavos: number | null;
+  /** Fração do intervalo já consumida (0 = recém-feito, 1 = vencendo agora, >1 = vencida). Pelo que estiver mais adiantado: km ou tempo. */
+  progresso: number | null;
 }
 
 export interface Previsao12m {
@@ -97,7 +99,7 @@ export function situacaoItem(
   const base: SituacaoItem = {
     item, intervaloKm, intervaloMeses, ultimoServico: ultimo,
     proximoKm: null, kmRestante: null, dataLimiteMeses: null, dataPrevistaKm: null, dataPrevista: null,
-    estado: 'sem_historico', semDataServico: false, custoEstimadoCentavos: custo,
+    estado: 'sem_historico', semDataServico: false, custoEstimadoCentavos: custo, progresso: null,
   };
   if (intervaloKm === null && intervaloMeses === null) return { ...base, estado: 'sem_intervalo' };
   if (!ultimo) return base;
@@ -117,8 +119,16 @@ export function situacaoItem(
   if ((kmRestante !== null && kmRestante <= 0) || (diasMeses !== null && diasMeses <= 0)) estado = 'vencida';
   else if ((kmRestante !== null && kmRestante <= cfg.limiteKmBreve) || (diasMeses !== null && diasMeses <= cfg.limiteDiasBreve)) estado = 'em_breve';
 
+  const fracoes: number[] = [];
+  if (intervaloKm !== null && kmAtual !== null) fracoes.push((kmAtual - ultimo.km) / intervaloKm);
+  if (dataLimiteMeses && ultimo.data) {
+    const total = diasEntre(ultimo.data, dataLimiteMeses);
+    if (total > 0) fracoes.push(diasEntre(ultimo.data, hoje) / total);
+  }
+  const progresso = fracoes.length ? Math.max(0, ...fracoes) : null;
+
   return {
-    ...base, proximoKm, kmRestante, dataLimiteMeses, dataPrevistaKm, dataPrevista, estado,
+    ...base, proximoKm, kmRestante, dataLimiteMeses, dataPrevistaKm, dataPrevista, estado, progresso,
     semDataServico: intervaloMeses !== null && !ultimo.data,
   };
 }

@@ -158,6 +158,14 @@ describe('estados e recálculo', () => {
     expect(p.semHistorico[0]?.item.risco).toBe(5);
   });
 
+  it('progresso usa o que estiver mais adiantado entre km e tempo', () => {
+    const d = base({ servicos: [servico(280000, ['oleo_motor'], '2026-06-05')], leituras: [leitura('2026-12-05', 283000)] });
+    const o = item(d, 'oleo_motor');
+    // km: 3000/15000 = 0,2; tempo: 183/365 ≈ 0,5
+    expect(o.progresso).toBeCloseTo(183 / 365, 3);
+    expect(item(base(), 'fluido_freio').progresso).toBeNull();
+  });
+
   it('data prevista pelo ritmo medido', () => {
     const d = base({ leituras: [leitura('2026-11-05', 288500), leitura('2026-12-05', 290000)] });
     const o = item(d, 'oleo_motor');

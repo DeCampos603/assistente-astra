@@ -1,6 +1,7 @@
 import { atual, definirRender, recarregar, repo } from './contexto';
 import { avisar } from './dialogo';
 import { html, type Bruto } from './html';
+import { ICONES } from './icones';
 import { apagarAbastecimento, editarAbastecimento, novoAbastecimento, telaAbastecer } from './telaAbastecer';
 import { itemAjustar, itemFeito, itemNaoAplica, itemReativar, telaManutencao } from './telaManutencao';
 import { exportar, importar, salvarConfig, telaMais } from './telaMais';
@@ -8,15 +9,39 @@ import { apagarLeitura, editarLeitura, novaLeitura, telaPainel } from './telaPai
 import { apagarServico, editarServico, novoServico, telaServicos } from './telaServicos';
 
 type Rota = 'painel' | 'manutencao' | 'servicos' | 'abastecer' | 'mais';
-const ABAS: [Rota, string, string][] = [
-  ['painel', 'Painel', '◉'],
-  ['manutencao', 'Manutenção', '🔧'],
-  ['servicos', 'Serviços', '📋'],
-  ['abastecer', 'Abastecer', '⛽'],
-  ['mais', 'Mais', '⋯'],
+const ABAS: [Rota, string][] = [
+  ['painel', 'Painel'],
+  ['manutencao', 'Manutenção'],
+  ['servicos', 'Serviços'],
+  ['abastecer', 'Abastecer'],
+  ['mais', 'Mais'],
 ];
 
 let persistente: boolean | null = null;
+let ultimaRota: string | null = null;
+let ultimoKm: number | null = null;
+
+const reduzirMovimento = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FMT_KM = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+
+/** Anima o km do valor anterior até o novo (efeito de hodômetro). */
+function animarContadores(): void {
+  const el = document.querySelector<HTMLElement>('[data-contar]');
+  if (!el) return;
+  const alvo = Number(el.dataset.contar);
+  const de = ultimoKm ?? Math.max(0, alvo - Math.min(alvo, 2500));
+  ultimoKm = alvo;
+  if (reduzirMovimento() || de === alvo) { el.textContent = FMT_KM.format(alvo); return; }
+  const inicio = performance.now();
+  const duracao = 1100;
+  const passo = (t: number): void => {
+    const x = Math.min(1, (t - inicio) / duracao);
+    const e = 1 - Math.pow(1 - x, 4);
+    el.textContent = FMT_KM.format(Math.round(de + (alvo - de) * e));
+    if (x < 1) requestAnimationFrame(passo);
+  };
+  requestAnimationFrame(passo);
+}
 
 function rotaAtual(): { rota: Rota; params: URLSearchParams } {
   const [nome = '', query = ''] = location.hash.slice(1).split('?');
@@ -40,11 +65,15 @@ function render(): void {
   if (!raiz) return;
   const titulo = ABAS.find(([r]) => r === rota)?.[1] ?? '';
   const vencidas = atual().painel.fila.filter((s) => s.estado === 'vencida').length;
+  const chave = location.hash || '#painel';
+  const entrada = chave !== ultimaRota;
+  ultimaRota = chave;
   raiz.innerHTML = html`
-    <header class="topo"><h1>${rota === 'painel' ? 'Assistente Astra' : titulo}</h1></header>
-    <main id="conteudo">${conteudo(rota, params)}</main>
-    <nav class="abas">${ABAS.map(([r, nome, icone]) => html`<a href="#${r}" class="${r === rota ? 'ativa' : ''}" ${r === rota ? html`aria-current="page"` : ''}>
-      <span class="icone" aria-hidden="true">${icone}</span><span>${nome}</span>${r === 'manutencao' && vencidas ? html`<span class="badge">${vencidas}</span>` : ''}</a>`)}</nav>`.valor;
+    <header class="topo"><h1>${rota === 'painel' ? html`<span class="marca">Astra</span> · Assistente` : titulo}</h1><span class="status">LOCAL · OFFLINE OK</span></header>
+    <main id="conteudo" class="${entrada ? 'entrada' : ''}">${conteudo(rota, params)}</main>
+    <nav class="abas">${ABAS.map(([r, nome]) => html`<a href="#${r}" class="${r === rota ? 'ativa' : ''}" ${r === rota ? html`aria-current="page"` : ''}>
+      ${ICONES[r]}<span>${nome}</span>${r === 'manutencao' && vencidas ? html`<span class="badge">${vencidas}</span>` : ''}</a>`)}</nav>`.valor;
+  animarContadores();
 }
 
 const ACOES: Record<string, (id: string) => Promise<void>> = {

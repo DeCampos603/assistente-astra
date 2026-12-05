@@ -5,7 +5,8 @@ import { itemAtivo, type SituacaoItem } from '../domain/painel';
 import { atual, recarregar, repo } from './contexto';
 import { formulario } from './dialogo';
 import { html, type Bruto } from './html';
-import { chip, resumoPrazo } from './telaPainel';
+import { barra, chip, resumoPrazo } from './telaPainel';
+import { ICONES } from './icones';
 import { novoServico } from './telaServicos';
 
 type Filtro = 'todos' | 'atencao' | 'sem_historico' | 'em_dia';
@@ -27,18 +28,19 @@ function intervaloTexto(s: SituacaoItem): string {
   return p.length ? `${s.item.acao === 'trocar' ? 'Trocar' : 'Verificar'} a cada ${p.join(' ou ')}` : 'Sem intervalo definido';
 }
 
-function cartao(s: SituacaoItem): Bruto {
+function cartao(s: SituacaoItem, i: number): Bruto {
   const u = s.ultimoServico;
-  return html`<li class="cartao item">
+  return html`<li class="cartao item ${s.estado}" style="--i:${i}">
     <div class="item-topo"><div><strong>${s.item.nome}</strong><div class="sub">${s.item.sistema} · fonte ${s.item.fonte}</div></div>${chip(s.estado)}</div>
     <div class="sub">${intervaloTexto(s)}${s.custoEstimadoCentavos ? ` · custo estimado ${formatarReais(s.custoEstimadoCentavos)}` : ''}</div>
-    ${u ? html`<div>Último: ${formatarKm(u.km)} em ${formatarData(u.data)}${s.proximoKm !== null ? html` · próximo: <strong>${formatarKm(s.proximoKm)}</strong>` : ''}</div>` : ''}
+    ${u ? html`<div class="sub">Último: <span class="mono">${formatarKm(u.km)}</span> em ${formatarData(u.data)}${s.proximoKm !== null ? html` · próximo: <strong class="mono">${formatarKm(s.proximoKm)}</strong>` : ''}</div>` : ''}
+    ${barra(s)}
     ${resumoPrazo(s) ? html`<div class="sub">${resumoPrazo(s)}</div>` : ''}
     ${s.semDataServico ? html`<div class="sub alerta">Data do último serviço não informada: o prazo de ${s.intervaloMeses} meses não está sendo contado.</div>` : ''}
     ${s.item.nota ? html`<div class="sub">${s.item.nota}</div>` : ''}
     <div class="acoes">
-      <button class="btn mini primario" data-acao="item-feito" data-id="${s.item.id}">Registrar feito</button>
-      <button class="btn mini" data-acao="item-ajustar" data-id="${s.item.id}">Ajustar</button>
+      <button class="btn mini primario" data-acao="item-feito" data-id="${s.item.id}">${ICONES.check} Registrar feito</button>
+      <button class="btn mini" data-acao="item-ajustar" data-id="${s.item.id}">${ICONES.ajuste} Ajustar</button>
       ${s.estado === 'sem_historico' ? html`<button class="btn mini" data-acao="item-nao-aplica" data-id="${s.item.id}">Não se aplica</button>` : ''}
     </div>
   </li>`;
@@ -51,7 +53,7 @@ export function telaManutencao(params: URLSearchParams): Bruto {
   const ajustes = new Map(dados.ajustes.map((a) => [a.itemId, a]));
   const inativos = CATALOGO.filter((i) => !itemAtivo(i, ajustes.get(i.id), dados.config));
   return html`
-    <nav class="filtros">${FILTROS.map(([k, r]) => html`<a class="chip-filtro ${k === f ? 'ativo' : ''}" href="#manutencao?f=${k}">${r} (${filtrar(painel.itens, k).length})</a>`)}</nav>
+    <nav class="filtros">${FILTROS.map(([k, r]) => html`<a class="chip-filtro ${k === f ? 'ativo' : ''}" href="#manutencao?f=${k}">${r} <b>${filtrar(painel.itens, k).length}</b></a>`)}</nav>
     ${lista.length ? html`<ul class="lista-cartoes">${lista.map(cartao)}</ul>` : html`<p class="sub centro">Nenhum item neste filtro.</p>`}
     ${inativos.length ? html`<details class="cartao"><summary>Itens desativados (${inativos.length})</summary>
       <ul class="lista">${inativos.map((i) => html`<li class="linha-item linha-acoes"><span>${i.nome}</span><button class="btn mini" data-acao="item-reativar" data-id="${i.id}">Reativar</button></li>`)}</ul></details>` : ''}`;

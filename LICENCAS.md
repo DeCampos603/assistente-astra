@@ -18,15 +18,19 @@ node scripts/gerar-chaves.mjs
 ## 2. A cada venda: emitir a licença do cliente
 
 ```powershell
-node scripts/gerar-licenca.mjs --nome "Nome do Cliente" --modelo "Astra 2.0 8V" --ano 2007 --catalogo astra-2007-flex-gnv --gnv --url https://SEU-SITE.netlify.app/
+node scripts/gerar-licenca.mjs --cpf 123.456.789-09 --nome "Nome do Cliente" --modelo "Vectra 2.0 8V Sedã" --ano 2008 --catalogo vectra-2006-2011-2-0-8v
 ```
 
-- `--catalogo`: `generico` ou `astra-2007-flex-gnv` (novos modelos entram em `src/domain/catalogo.ts`).
-- `--gnv`: só se o carro tiver GNV. Opcionais: `--email`, `--plano` (padrão `vitalicio`).
+- `--cpf` (obrigatório) é a **chave única do cliente**. O script confere os dígitos e **recusa CPF já registrado**.
+  - O CPF completo fica só no seu `registro.csv` e na cópia em `emitidas\`. A licença leva apenas o CPF mascarado (`***.456.789-**`), que o app mostra em Mais junto do nome. O link é legível por quem o recebe, por isso o número inteiro nunca vai nele (LGPD).
+  - Para emitir outra licença do mesmo cliente (trocou de carro, nome errado), repita com `--reemitir`. O id da licença continua o mesmo.
+- `--catalogo`: `generico`, `astra-2007-flex-gnv` ou `vectra-2006-2011-2-0-8v` (novos modelos entram em `src/domain/catalogo.ts`).
+  - Se o modelo do cliente ainda não tem plano, emita com `generico`. Quando o plano dele for publicado, o cliente escolhe em **Mais > Plano de manutenção**, sem licença nova.
+- `--gnv`: só se o carro tiver GNV. Opcionais: `--email`, `--plano` (padrão `vitalicio`), `--url` (padrão `https://cronograma-manutencao.netlify.app/`).
 - Imprime o **link de ativação**: envie ao cliente; ao abrir no celular, o app ativa sozinho.
-- Guarda uma cópia em `.astra-licencas\emitidas\` e uma linha em `registro.csv`.
+- Guarda uma cópia em `.astra-licencas\emitidas\` e uma linha em `registro.csv`. Um `registro.csv` antigo, sem a coluna `cpf`, é convertido automaticamente na primeira emissão.
 
 ## Limites (decisão consciente)
 
-- Impede **forjar** licença. Não impede **compartilhar** uma licença nem alguém alterar o código do app para pular a verificação. "Licenciado para <nome>" aparece no app como desestímulo.
+- Impede **forjar** licença. Não impede **compartilhar** uma licença nem alguém alterar o código do app para pular a verificação. "Licenciado para <nome> · CPF ***.456.789-**" aparece no app como desestímulo.
 - Não há bloqueio remoto. Para isso seria preciso servidor.

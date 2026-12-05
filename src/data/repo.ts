@@ -112,5 +112,6 @@ export function validarBackup(x: unknown): Backup {
     ehInt(v.totalCentavos) && typeof v.tanqueCheio === 'boolean' && typeof v.criadoEm === 'number');
   const ajustes = lista<AjustePlano>(x.ajustes, 'ajustes', (v) => ehTexto(v.itemId) && typeof v.ativo === 'boolean');
   const config: Config = { ...CONFIG_PADRAO, ...(ehObj(x.config) ? (x.config as Partial<Config>) : {}) };
+  if (config.catalogo !== undefined && !ehTexto(config.catalogo)) delete config.catalogo;
   return { app: 'assistente-astra', versao: 1, exportadoEm: ehTexto(x.exportadoEm) ? x.exportadoEm : '', leituras, servicos, abastecimentos, ajustes, config };
 }

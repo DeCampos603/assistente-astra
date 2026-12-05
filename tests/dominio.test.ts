@@ -3,7 +3,7 @@ import { somarMeses, diasEntre } from '../src/domain/datas';
 import { kmDeTexto, reaisParaCentavos } from '../src/domain/formato';
 import { pontoAtual, pontosKm, ritmo, validarNovaLeitura } from '../src/domain/km';
 import { calcularPainel as calc } from '../src/domain/painel';
-import { CATALOGO_ASTRA, CATALOGO_GENERICO, obterCatalogo } from '../src/domain/catalogo';
+import { CATALOGO_ASTRA, CATALOGO_GENERICO, CATALOGO_VECTRA, CATALOGOS, catalogoEfetivo, obterCatalogo } from '../src/domain/catalogo';
 import { CONFIG_PADRAO, type Dados, type LeituraKm, type Servico } from '../src/domain/types';
 
 const calcularPainel = (d: Dados, hoje: string) => calc(d, hoje, CATALOGO_ASTRA);
@@ -214,7 +214,31 @@ describe('catálogos por modelo', () => {
     expect(obterCatalogo('nao-existe').id).toBe('generico');
     expect(obterCatalogo('astra-2007-flex-gnv').id).toBe('astra-2007-flex-gnv');
   });
-  it('os dois catálogos têm os mesmos ids (backups compatíveis)', () => {
-    expect(CATALOGO_GENERICO.itens.map((i) => i.id)).toEqual(CATALOGO_ASTRA.itens.map((i) => i.id));
+  it('todo catálogo tem os itens do plano base, sem ids repetidos (backups compatíveis)', () => {
+    const base = CATALOGO_ASTRA.itens.map((i) => i.id);
+    expect(CATALOGO_GENERICO.itens.map((i) => i.id)).toEqual(base);
+    for (const c of CATALOGOS) {
+      const ids = c.itens.map((i) => i.id);
+      expect(new Set(ids).size).toBe(ids.length);
+      expect(ids).toEqual(expect.arrayContaining(base));
+    }
+    expect(new Set(CATALOGOS.map((c) => c.id)).size).toBe(CATALOGOS.length);
+  });
+  it('Vectra segue o plano GM 2009: revisão de 10.000 km, correia a 50.000', () => {
+    const d = base();
+    const p = calc(d, '2026-12-05', CATALOGO_VECTRA);
+    const item = (id: string) => p.itens.find((i) => i.item.id === id);
+    expect(item('oleo_motor')?.intervaloKm).toBe(10000);
+    expect(item('correia_dentada')).toMatchObject({ intervaloKm: 50000, intervaloMeses: 60 });
+    expect(item('velas')?.item.fonte).toBe('GM09V / GNV');
+    expect(item('oleo_cambio_automatico')?.intervaloKm).toBe(60000);
+    // itens do mesmo sistema ficam juntos
+    const sistemas = CATALOGO_VECTRA.itens.map((i) => i.sistema);
+    expect(sistemas.filter((s, i) => s !== sistemas[i - 1]).length).toBe(new Set(sistemas).size);
+  });
+  it('plano escolhido em Mais vence o da licença; escolha inválida volta ao da licença', () => {
+    expect(catalogoEfetivo(undefined, 'astra-2007-flex-gnv').id).toBe('astra-2007-flex-gnv');
+    expect(catalogoEfetivo('vectra-2006-2011-2-0-8v', 'generico').id).toBe('vectra-2006-2011-2-0-8v');
+    expect(catalogoEfetivo('removido', 'astra-2007-flex-gnv').id).toBe('astra-2007-flex-gnv');
   });
 });

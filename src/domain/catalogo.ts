@@ -91,11 +91,74 @@ export const CATALOGO_GENERICO: Catalogo = {
   })),
 };
 
-export const CATALOGOS: readonly Catalogo[] = [CATALOGO_GENERICO, CATALOGO_ASTRA];
+/**
+ * Vectra 2.0 8V (2006-2011): Plano de Manutenção Preventiva GM, 4ª ed., 03/2009 (selo GM09V).
+ * Revisões a cada 10.000 km ou 1 ano; o prazo em meses de cada item segue a revisão em que ele cai.
+ * Itens que o plano não cita mantêm a prática de oficina (PR) do plano base.
+ */
+const AJUSTES_VECTRA: Record<string, Partial<ItemCatalogo>> = {
+  oleo_motor: { km: 10000, meses: 12, kmSevero: 5000, mesesSevero: 6, fonte: 'GM09V' },
+  filtro_oleo: { km: 10000, meses: 12, kmSevero: 5000, mesesSevero: 6, fonte: 'GM09V / PR', nota: 'Plano GM: na 1ª troca de óleo e depois a cada 2 trocas. Sugestão: toda troca.' },
+  vazamentos_motor: { km: 10000, meses: 12, fonte: 'GM09V', nota: undefined },
+  correia_dentada: { km: 50000, meses: 60, fonte: 'GM09V', nota: 'Plano GM: trocar na 5ª e na 10ª revisão; verificar na 2ª e na 7ª.' },
+  bomba_agua: { km: 50000, meses: 60 },
+  correias_acessorios: { km: 50000, meses: 60, acao: 'verificar', nome: 'Correia de acessórios (inspecionar e trocar se preciso)', fonte: 'GM09V' },
+  velas: { km: 30000, meses: 36, kmGnv: 15000, fonte: 'GM09V / GNV', nota: 'Motor 8V (SOHC). Com GNV: limpar a cada ~5.000 km.' },
+  cabos_bobina: { meses: 36 },
+  filtro_ar: { km: 30000, meses: 36, kmGnv: 10000, fonte: 'GM09V / GNV', nota: 'Plano GM: limpar na 2ª, 5ª e 8ª revisão.' },
+  filtro_combustivel: { km: 10000, meses: 12, fonte: 'GM09V' },
+  prefiltro_gargalo: { km: 30000, meses: 36, fonte: 'GM09V' },
+  prefiltro_bomba: { km: 30000, meses: 36, fonte: 'GM09V' },
+  liquido_arrefecimento: { km: 150000, meses: 60, fonte: 'GM09V', nota: 'Use o aditivo indicado no manual.' },
+  arrefecimento_componentes: { km: 10000, meses: 12 },
+  oleo_cambio: { nome: 'Nível do óleo do câmbio', km: 10000, meses: 12, fonte: 'GM09V' },
+  pastilhas_discos: { km: 10000, meses: 12, fonte: 'GM09V' },
+  lonas_tambores: { km: 20000, meses: 24, fonte: 'GM09V' },
+  fluido_freio: { km: 30000, meses: 24, fonte: 'GM09V', nome: 'Fluido de freio e embreagem' },
+  freio_estacionamento: { km: 10000, meses: 12, fonte: 'GM09V' },
+  direcao_fluido: { km: 10000, meses: 12, fonte: 'GM09V' },
+  direcao_folgas: { km: 20000, meses: 24, fonte: 'GM09V', nota: 'Mangueiras da hidráulica a cada 30.000 km; folgas e coifas a cada 20.000 km.' },
+  amortecedores: { km: 10000, meses: 12, fonte: 'GM09V' },
+  suspensao_buchas: { km: 20000, meses: 24, fonte: 'GM09V / PR', nota: 'Plano GM: guarnições e protetores de pó a cada 20.000 km.' },
+  rodizio: { km: 10000, meses: 12, fonte: 'GM09V' },
+  pneus_desgaste: { km: 10000, meses: 12, fonte: 'GM09V' },
+  filtro_antipolen: { km: 20000, meses: 24, fonte: 'GM09V' },
+  ar_funcionamento: { km: 30000, meses: 36, fonte: 'GM09V' },
+  scanner_iluminacao: { km: 10000, meses: 12, fonte: 'GM09V' },
+  cintos_corrosao: { km: 10000, meses: 12, fonte: 'GM09V' },
+};
+
+/** Itens que só existem no plano do Vectra. */
+const EXTRAS_VECTRA: readonly ItemCatalogo[] = [
+  { id: 'oleo_cambio_automatico', sistema: 'Transmissão', nome: 'Óleo do câmbio automático', acao: 'trocar', km: 60000, meses: 48, kmSevero: 40000, mesesSevero: 24, risco: 4, fonte: 'GM09V', nota: 'Só para câmbio automático. Carro manual: marque "Não se aplica".' },
+  { id: 'farois_foco', sistema: 'Elétrica', nome: 'Regulagem do foco dos faróis', acao: 'verificar', km: 40000, meses: 48, risco: 1, fonte: 'GM09V' },
+];
+
+function comSistemaAgrupado(itens: ItemCatalogo[]): ItemCatalogo[] {
+  const ordem = [...new Set(itens.map((i) => i.sistema))];
+  return ordem.flatMap((s) => itens.filter((i) => i.sistema === s));
+}
+
+export const CATALOGO_VECTRA: Catalogo = {
+  id: 'vectra-2006-2011-2-0-8v',
+  nome: 'Chevrolet Vectra 2.0 8V (2006-2011)',
+  itens: comSistemaAgrupado([...ITENS_ASTRA.map((i) => ({ ...i, ...AJUSTES_VECTRA[i.id] })), ...EXTRAS_VECTRA]),
+};
+
+export const CATALOGOS: readonly Catalogo[] = [CATALOGO_GENERICO, CATALOGO_ASTRA, CATALOGO_VECTRA];
 
 /** Catálogo pelo id; id desconhecido cai no genérico para o app nunca ficar sem plano. */
 export function obterCatalogo(id: string | undefined): Catalogo {
   return CATALOGOS.find((c) => c.id === id) ?? CATALOGO_GENERICO;
+}
+
+/**
+ * Plano em uso: a escolha feita em Mais (se ainda existir) vence a da licença.
+ * Assim um plano novo chega com a atualização do app, sem emitir licença nova.
+ */
+export function catalogoEfetivo(escolhido: string | undefined, daLicenca: string): Catalogo {
+  const escolha = CATALOGOS.find((c) => c.id === escolhido);
+  return escolha ?? obterCatalogo(daLicenca);
 }
 
 export function itemCatalogo(catalogo: Catalogo, id: string): ItemCatalogo | undefined {

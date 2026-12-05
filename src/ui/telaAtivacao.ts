@@ -21,7 +21,7 @@ export function telaAtivacao(): Bruto {
   </section>`;
 }
 
-/** Valida e grava a licença. Ao ativar, aplica o uso de GNV informado na licença. */
+/** Valida e grava a licença. Uma licença nova aplica o GNV dela e volta ao plano da licença. */
 export async function ativar(texto: string): Promise<boolean> {
   const r = await verificarLicenca(texto, CHAVE_PUBLICA_HEX);
   if (!r.ok) {
@@ -35,9 +35,13 @@ export async function ativar(texto: string): Promise<boolean> {
     return false;
   }
   ultimoErro = '';
-  await repo.salvarLicenca(extrairToken(texto));
-  const dados = await repo.carregar();
-  await repo.salvarConfig({ ...dados.config, usaGnv: r.licenca.veiculo.gnv });
+  const token = extrairToken(texto);
+  const anterior = await repo.lerLicenca();
+  await repo.salvarLicenca(token);
+  if (anterior !== token) {
+    const { catalogo: _escolhaAnterior, ...config } = (await repo.carregar()).config;
+    await repo.salvarConfig({ ...config, usaGnv: r.licenca.veiculo.gnv });
+  }
   definirLicenca(r.licenca);
   await recarregar();
   return true;

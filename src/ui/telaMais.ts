@@ -1,5 +1,6 @@
 import { formatarData, hojeLocal } from '../domain/datas';
 import { kmDeTexto } from '../domain/formato';
+import { CATALOGOS, obterCatalogo } from '../domain/catalogo';
 import type { Config } from '../domain/types';
 import { atual, recarregar, repo } from './contexto';
 import { avisar, confirmar } from './dialogo';
@@ -8,9 +9,15 @@ import { html, type Bruto } from './html';
 export function telaMais(persistente: boolean | null): Bruto {
   const c = atual().dados.config;
   const l = atual().licenca;
+  const emUso = atual().catalogo.id;
+  const daLicenca = obterCatalogo(l.veiculo.catalogo);
   return html`
   <form class="cartao" data-form="config">
     <h2>Uso do carro</h2>
+    <label>Plano de manutenção<select name="catalogo">
+      ${CATALOGOS.map((cat) => html`<option value="${cat.id}" ${cat.id === emUso ? 'selected' : ''}>${cat.nome}${cat.id === daLicenca.id ? ' (da licença)' : ''}</option>`)}
+    </select></label>
+    <p class="sub">Troque se houver um plano mais específico para o seu carro. Seus serviços e ajustes continuam valendo.</p>
     <label>Perfil de uso<select name="perfil">
       <option value="normal" ${c.perfil === 'normal' ? 'selected' : ''}>Normal</option>
       <option value="severo" ${c.perfil === 'severo' ? 'selected' : ''}>Severo (anda e para, trajetos curtos, poeira)</option>
@@ -35,7 +42,7 @@ export function telaMais(persistente: boolean | null): Bruto {
 
   <section class="cartao">
     <h2>Licença</h2>
-    <p>Licenciado para <strong>${l.nome}</strong></p>
+    <p>Licenciado para <strong>${l.nome}</strong>${l.cpfMascarado ? html` · CPF <span class="mono">${l.cpfMascarado}</span>` : ''}</p>
     <p class="sub">${l.veiculo.modelo} ${l.veiculo.ano}${l.veiculo.gnv ? ' · GNV' : ''} · plano de manutenção: ${atual().catalogo.nome}<br>
       Licença ${l.plano} emitida em ${formatarData(l.emitidoEm)} · id <span class="mono">${l.id.slice(0, 8)}</span></p>
     <div class="acoes"><button class="btn mini" data-acao="trocar-licenca">Trocar licença</button></div>
@@ -44,7 +51,7 @@ export function telaMais(persistente: boolean | null): Bruto {
   <section class="cartao">
     <h2>Sobre</h2>
     <p class="sub">Assistente v${__APP_VERSION__}.
-      Selos: MP manual, GM09 plano GM 2009, GNV setor de GNV, PR prática de oficina (não é do fabricante).</p>
+      Selos: MP manual, GM09 plano GM 2009 (Astra), GM09V plano GM 2009 (Vectra), GNV setor de GNV, PR prática de oficina (não é do fabricante).</p>
   </section>`;
 }
 
@@ -63,6 +70,9 @@ export async function salvarConfig(form: HTMLFormElement): Promise<void> {
     limiteKmBreve: limKm,
     limiteDiasBreve: limDias,
   };
+  const catalogo = String(f.get('catalogo') ?? '');
+  // Guarda a escolha só quando difere da licença: se a licença mudar de plano, ela volta a valer.
+  if (CATALOGOS.some((c) => c.id === catalogo) && catalogo !== obterCatalogo(atual().licenca.veiculo.catalogo).id) cfg.catalogo = catalogo;
   await repo.salvarConfig(cfg);
   await recarregar();
   await avisar('Salvo', 'Configuração salva. Tudo foi recalculado.');

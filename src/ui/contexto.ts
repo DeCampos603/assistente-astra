@@ -5,7 +5,9 @@ import { formatarKm, formatarNumero } from '../domain/formato';
 import { pontosKm, validarNovaLeitura } from '../domain/km';
 import { calcularPainel, type Painel } from '../domain/painel';
 import { hojeLocal } from '../domain/datas';
-import type { Dados, IsoDate, OrigemLeitura, PontoKm } from '../domain/types';
+import type { Catalogo, Dados, IsoDate, OrigemLeitura, PontoKm } from '../domain/types';
+import { obterCatalogo } from '../domain/catalogo';
+import type { Licenca } from '../licenca/licenca';
 import { avisar, confirmar, escolher } from './dialogo';
 import { html } from './html';
 
@@ -14,9 +16,17 @@ export const repo = new Repo(new AstraDB());
 export interface Estado {
   dados: Dados;
   painel: Painel;
+  catalogo: Catalogo;
+  licenca: Licenca;
 }
 
 let estado: Estado | null = null;
+let licencaAtiva: Licenca | null = null;
+
+export function definirLicenca(l: Licenca | null): void {
+  licencaAtiva = l;
+}
+export const licencaAtual = (): Licenca | null => licencaAtiva;
 let aoMudar: () => void = () => undefined;
 
 export function definirRender(fn: () => void): void {
@@ -30,10 +40,18 @@ export function atual(): Estado {
 
 /** Recarrega do banco e recalcula tudo. Nada derivado é gravado. */
 export async function recarregar(): Promise<void> {
+  if (!licencaAtiva) {
+    estado = null;
+    aoMudar();
+    return;
+  }
   const dados = await repo.carregar();
-  estado = { dados, painel: calcularPainel(dados, hojeLocal()) };
+  const catalogo = obterCatalogo(licencaAtiva.veiculo.catalogo);
+  estado = { dados, catalogo, licenca: licencaAtiva, painel: calcularPainel(dados, hojeLocal(), catalogo) };
   aoMudar();
 }
+
+export const temEstado = (): boolean => estado !== null;
 
 export const NOME_ORIGEM: Record<OrigemLeitura, string> = {
   manual: 'leitura manual',

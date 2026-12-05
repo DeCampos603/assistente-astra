@@ -8,14 +8,23 @@ let repo: Repo;
 let n = 0;
 beforeEach(async () => {
   repo = new Repo(new AstraDB(`teste-${++n}`));
-  await repo.semearSeNecessario();
+  await repo.salvarServico({ id: 's1', data: null, km: 280000, itens: ['oleo_motor'], descricao: '', valorCentavos: 0, criadoEm: 1 });
+  await repo.salvarServico({ id: 's2', data: null, km: 281000, itens: ['correia_dentada'], descricao: '', valorCentavos: 0, criadoEm: 2 });
 });
 
 describe('repositório', () => {
-  it('semeia a carga inicial uma única vez', async () => {
-    await repo.semearSeNecessario();
-    const d = await repo.carregar();
-    expect(d.servicos.map((s) => s.km).sort()).toEqual([280000, 281000]);
+  it('banco novo começa vazio, sem dados de outro carro', async () => {
+    const vazio = new Repo(new AstraDB(`teste-${++n}`));
+    const d = await vazio.carregar();
+    expect(d.servicos).toHaveLength(0);
+    expect(await vazio.lerLicenca()).toBeNull();
+  });
+
+  it('guarda e remove a licença', async () => {
+    await repo.salvarLicenca('ASTRA1.x.y');
+    expect(await repo.lerLicenca()).toBe('ASTRA1.x.y');
+    await repo.removerLicenca();
+    expect(await repo.lerLicenca()).toBeNull();
   });
 
   it('corrige o km do registro de origem', async () => {

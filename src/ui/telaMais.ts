@@ -1,4 +1,4 @@
-import { hojeLocal } from '../domain/datas';
+import { formatarData, hojeLocal } from '../domain/datas';
 import { kmDeTexto } from '../domain/formato';
 import type { Config } from '../domain/types';
 import { atual, recarregar, repo } from './contexto';
@@ -7,6 +7,7 @@ import { html, type Bruto } from './html';
 
 export function telaMais(persistente: boolean | null): Bruto {
   const c = atual().dados.config;
+  const l = atual().licenca;
   return html`
   <form class="cartao" data-form="config">
     <h2>Uso do carro</h2>
@@ -33,8 +34,16 @@ export function telaMais(persistente: boolean | null): Bruto {
   </section>
 
   <section class="cartao">
+    <h2>Licença</h2>
+    <p>Licenciado para <strong>${l.nome}</strong></p>
+    <p class="sub">${l.veiculo.modelo} ${l.veiculo.ano}${l.veiculo.gnv ? ' · GNV' : ''} · plano de manutenção: ${atual().catalogo.nome}<br>
+      Licença ${l.plano} emitida em ${formatarData(l.emitidoEm)} · id <span class="mono">${l.id.slice(0, 8)}</span></p>
+    <div class="acoes"><button class="btn mini" data-acao="trocar-licenca">Trocar licença</button></div>
+  </section>
+
+  <section class="cartao">
     <h2>Sobre</h2>
-    <p class="sub">Assistente Astra v${__APP_VERSION__}. Plano baseado no manual do proprietário (seção 13) e no PLANEJAMENTO.md.
+    <p class="sub">Assistente v${__APP_VERSION__}.
       Selos: MP manual, GM09 plano GM 2009, GNV setor de GNV, PR prática de oficina (não é do fabricante).</p>
   </section>`;
 }

@@ -11,23 +11,15 @@ export class Repo {
     return carregarDados(this.db);
   }
 
-  /** Carga inicial informada pelo dono. Roda uma única vez por aparelho. */
-  async semearSeNecessario(): Promise<void> {
-    await this.db.transaction('rw', this.db.meta, this.db.servicos, async () => {
-      if (await this.db.meta.get('semeado')) return;
-      const agora = Date.now();
-      await this.db.servicos.bulkAdd([
-        {
-          id: novoId(), data: null, km: 280000, itens: ['oleo_motor'], valorCentavos: 0, criadoEm: agora,
-          descricao: 'Troca de óleo (carga inicial). Confirmar se o filtro de óleo foi trocado.',
-        },
-        {
-          id: novoId(), data: null, km: 281000, itens: ['correia_dentada', 'bomba_agua', 'valvula_termostatica'], valorCentavos: 0, criadoEm: agora + 1,
-          descricao: "Correia dentada, bomba d'água e válvula termostática (carga inicial). Confirmar se o tensionador foi trocado.",
-        },
-      ]);
-      await this.db.meta.put({ chave: 'semeado', valor: true });
-    });
+  async lerLicenca(): Promise<string | null> {
+    const r = await this.db.meta.get('licenca');
+    return typeof r?.valor === 'string' ? r.valor : null;
+  }
+  async salvarLicenca(token: string): Promise<void> {
+    await this.db.meta.put({ chave: 'licenca', valor: token });
+  }
+  async removerLicenca(): Promise<void> {
+    await this.db.meta.delete('licenca');
   }
 
   salvarLeitura(l: LeituraKm): Promise<string> {
@@ -76,14 +68,13 @@ export class Repo {
   async importar(bruto: unknown): Promise<void> {
     const b = validarBackup(bruto);
     const db = this.db;
-    await db.transaction('rw', [db.leituras, db.servicos, db.abastecimentos, db.ajustes, db.config, db.meta], async () => {
+    await db.transaction('rw', [db.leituras, db.servicos, db.abastecimentos, db.ajustes, db.config], async () => {
       await Promise.all([db.leituras.clear(), db.servicos.clear(), db.abastecimentos.clear(), db.ajustes.clear()]);
       await db.leituras.bulkAdd(b.leituras);
       await db.servicos.bulkAdd(b.servicos);
       await db.abastecimentos.bulkAdd(b.abastecimentos);
       await db.ajustes.bulkAdd(b.ajustes);
       await db.config.put({ chave: 'app', valor: b.config });
-      await db.meta.put({ chave: 'semeado', valor: true });
     });
   }
 }

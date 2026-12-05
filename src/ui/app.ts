@@ -1,4 +1,5 @@
-import { atual, definirRender, recarregar, repo } from './contexto';
+import { atual, definirLicenca, definirRender, licencaAtual, recarregar, temEstado } from './contexto';
+import { ativar, carregarLicenca, telaAtivacao, trocarLicenca } from './telaAtivacao';
 import { avisar } from './dialogo';
 import { html, type Bruto } from './html';
 import { ICONES } from './icones';
@@ -60,16 +61,22 @@ function conteudo(rota: Rota, params: URLSearchParams): Bruto {
 }
 
 function render(): void {
-  const { rota, params } = rotaAtual();
   const raiz = document.getElementById('app');
   if (!raiz) return;
+  if (!temEstado()) {
+    const entrada = ultimaRota !== 'ativacao';
+    ultimaRota = 'ativacao';
+    raiz.innerHTML = html`<main class="${entrada ? 'entrada' : ''}">${telaAtivacao()}</main>`.valor;
+    return;
+  }
+  const { rota, params } = rotaAtual();
   const titulo = ABAS.find(([r]) => r === rota)?.[1] ?? '';
   const vencidas = atual().painel.fila.filter((s) => s.estado === 'vencida').length;
   const chave = location.hash || '#painel';
   const entrada = chave !== ultimaRota;
   ultimaRota = chave;
   raiz.innerHTML = html`
-    <header class="topo"><h1>${rota === 'painel' ? html`<span class="marca">Astra</span> · Assistente` : titulo}</h1><span class="status">LOCAL · OFFLINE OK</span></header>
+    <header class="topo"><h1>${rota === 'painel' ? html`<span class="marca">${atual().licenca.veiculo.modelo}</span> · Assistente` : titulo}</h1><span class="status">LOCAL · OFFLINE OK</span></header>
     <main id="conteudo" class="${entrada ? 'entrada' : ''}">${conteudo(rota, params)}</main>
     <nav class="abas">${ABAS.map(([r, nome]) => html`<a href="#${r}" class="${r === rota ? 'ativa' : ''}" ${r === rota ? html`aria-current="page"` : ''}>
       ${ICONES[r]}<span>${nome}</span>${r === 'manutencao' && vencidas ? html`<span class="badge">${vencidas}</span>` : ''}</a>`)}</nav>`.valor;
@@ -91,6 +98,7 @@ const ACOES: Record<string, (id: string) => Promise<void>> = {
   'abastecer-editar': editarAbastecimento,
   'abastecer-apagar': apagarAbastecimento,
   exportar: () => exportar(),
+  'trocar-licenca': () => trocarLicenca(),
 };
 
 async function executar(fn: () => Promise<void>): Promise<void> {
@@ -113,6 +121,12 @@ export async function iniciar(): Promise<void> {
   });
   document.addEventListener('submit', (ev) => {
     const form = ev.target as HTMLFormElement;
+    if (form.dataset.form === 'ativar') {
+      ev.preventDefault();
+      const texto = String(new FormData(form).get('licenca') ?? '');
+      void executar(async () => { await ativar(texto); });
+      return;
+    }
     if (form.dataset.form !== 'config') return;
     ev.preventDefault();
     void executar(() => salvarConfig(form));
@@ -124,11 +138,16 @@ export async function iniciar(): Promise<void> {
     input.value = '';
     void executar(() => importar(arquivo));
   });
-  window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+  window.addEventListener('hashchange', () => {
+    if (location.hash.startsWith('#ativar=')) { void executar(async () => { definirLicenca(await carregarLicenca() ?? licencaAtual()); await recarregar(); }); return; }
+    render();
+    window.scrollTo(0, 0);
+  });
   // Recalcula ao voltar ao app (o "hoje" pode ter mudado).
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void recarregar(); });
 
   if (navigator.storage?.persist) persistente = await navigator.storage.persist().catch(() => null);
-  await repo.semearSeNecessario();
+  const licenca = await carregarLicenca();
+  if (licenca) definirLicenca(licenca);
   await recarregar();
 }

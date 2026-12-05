@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { somarMeses, diasEntre } from '../src/domain/datas';
 import { kmDeTexto, reaisParaCentavos } from '../src/domain/formato';
 import { pontoAtual, pontosKm, ritmo, validarNovaLeitura } from '../src/domain/km';
-import { calcularPainel } from '../src/domain/painel';
+import { calcularPainel as calc } from '../src/domain/painel';
+import { CATALOGO_ASTRA, CATALOGO_GENERICO, obterCatalogo } from '../src/domain/catalogo';
 import { CONFIG_PADRAO, type Dados, type LeituraKm, type Servico } from '../src/domain/types';
 
+const calcularPainel = (d: Dados, hoje: string) => calc(d, hoje, CATALOGO_ASTRA);
 let seq = 0;
 const leitura = (data: string, km: number): LeituraKm => ({ id: `l${++seq}`, data, km, criadoEm: ++seq });
 const servico = (km: number, itens: string[], data: string | null = null, valorCentavos = 0): Servico => ({
@@ -196,5 +198,23 @@ describe('custos', () => {
     // óleo vence em 100 dias e depois a cada 300 dias (15.000 km / 50): 1 + floor(265/300) = 1
     expect(p.previsao.itens[0]).toMatchObject({ ocorrencias: 1, totalCentavos: 30000 });
     expect(p.previsao.manutencaoCentavos).toBe(30000);
+  });
+});
+
+describe('catálogos por modelo', () => {
+  it('genérico usa intervalos genéricos e o Astra os do manual/dono', () => {
+    const d = base();
+    const g = calc(d, '2026-12-05', CATALOGO_GENERICO).itens.find((i) => i.item.id === 'correia_dentada');
+    const a = calc(d, '2026-12-05', CATALOGO_ASTRA).itens.find((i) => i.item.id === 'correia_dentada');
+    expect(g?.intervaloKm).toBe(60000);
+    expect(a?.intervaloKm).toBe(50000);
+    expect(g?.item.fonte).toBe('Genérico');
+  });
+  it('id desconhecido cai no genérico', () => {
+    expect(obterCatalogo('nao-existe').id).toBe('generico');
+    expect(obterCatalogo('astra-2007-flex-gnv').id).toBe('astra-2007-flex-gnv');
+  });
+  it('os dois catálogos têm os mesmos ids (backups compatíveis)', () => {
+    expect(CATALOGO_GENERICO.itens.map((i) => i.id)).toEqual(CATALOGO_ASTRA.itens.map((i) => i.id));
   });
 });

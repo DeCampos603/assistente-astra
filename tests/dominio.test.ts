@@ -224,13 +224,13 @@ describe('catálogos por modelo', () => {
     }
     expect(new Set(CATALOGOS.map((c) => c.id)).size).toBe(CATALOGOS.length);
   });
-  it('Vectra segue o plano GM 2009: revisão de 10.000 km, correia a 50.000', () => {
+  it('Vectra segue o manual (igual ao plano GM 2009): revisão de 10.000 km, correia a 50.000', () => {
     const d = base();
     const p = calc(d, '2026-12-05', CATALOGO_VECTRA);
     const item = (id: string) => p.itens.find((i) => i.item.id === id);
     expect(item('oleo_motor')?.intervaloKm).toBe(10000);
     expect(item('correia_dentada')).toMatchObject({ intervaloKm: 50000, intervaloMeses: 60 });
-    expect(item('velas')?.item.fonte).toBe('GM09V / GNV');
+    expect(item('velas')?.item.fonte).toBe('MP / GNV');
     expect(item('oleo_cambio_automatico')?.intervaloKm).toBe(60000);
     // itens do mesmo sistema ficam juntos
     const sistemas = CATALOGO_VECTRA.itens.map((i) => i.sistema);

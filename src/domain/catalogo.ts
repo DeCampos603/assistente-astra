@@ -92,46 +92,47 @@ export const CATALOGO_GENERICO: Catalogo = {
 };
 
 /**
- * Vectra 2.0 8V (2006-2011): Plano de Manutenção Preventiva GM, 4ª ed., 03/2009 (selo GM09V).
+ * Vectra 2.0 8V (2006-2011): manual do proprietário Vectra 09/07, seções 12 e 13 (selo MP).
+ * Conferido com o Plano de Manutenção Preventiva GM, 4ª ed., 03/2009 (selo GM09V). Onde os dois diferem, vale o menor intervalo.
  * Revisões a cada 10.000 km ou 1 ano; o prazo em meses de cada item segue a revisão em que ele cai.
  * Itens que o plano não cita mantêm a prática de oficina (PR) do plano base.
  */
 const AJUSTES_VECTRA: Record<string, Partial<ItemCatalogo>> = {
-  oleo_motor: { km: 10000, meses: 12, kmSevero: 5000, mesesSevero: 6, fonte: 'GM09V' },
-  filtro_oleo: { km: 10000, meses: 12, kmSevero: 5000, mesesSevero: 6, fonte: 'GM09V / PR', nota: 'Plano GM: na 1ª troca de óleo e depois a cada 2 trocas. Sugestão: toda troca.' },
-  vazamentos_motor: { km: 10000, meses: 12, fonte: 'GM09V', nota: undefined },
-  correia_dentada: { km: 50000, meses: 60, fonte: 'GM09V', nota: 'Plano GM: trocar na 5ª e na 10ª revisão; verificar na 2ª e na 7ª.' },
+  oleo_motor: { km: 10000, meses: 12, kmSevero: 5000, mesesSevero: 6, fonte: 'MP', nota: 'API SJ ou superior; 5W30 (de fábrica), 5W40, 15W40, 20W40 ou 20W50. 4,25 L sem filtro, 4,5 L com filtro.' },
+  filtro_oleo: { km: 10000, meses: 12, kmSevero: 5000, mesesSevero: 6, fonte: 'MP / PR', nota: 'Manual: na 1ª troca de óleo e depois a cada 2 trocas. Sugestão: toda troca.' },
+  vazamentos_motor: { km: 10000, meses: 12, fonte: 'MP', nota: 'Manual: verificar o nível de óleo toda semana.' },
+  correia_dentada: { km: 50000, meses: 60, fonte: 'GM09V', nota: 'Manual 09/07: 60.000 km. O plano GM de 2009 reduziu para 50.000; vale o menor.' },
   bomba_agua: { km: 50000, meses: 60 },
-  correias_acessorios: { km: 50000, meses: 60, acao: 'verificar', nome: 'Correia de acessórios (inspecionar e trocar se preciso)', fonte: 'GM09V' },
-  velas: { km: 30000, meses: 36, kmGnv: 15000, fonte: 'GM09V / GNV', nota: 'Motor 8V (SOHC). Com GNV: limpar a cada ~5.000 km.' },
+  correias_acessorios: { km: 50000, meses: 60, acao: 'verificar', nome: 'Correia de acessórios (inspecionar e trocar se preciso)', fonte: 'GM09V', nota: 'Manual 09/07: 60.000 km; plano GM 2009: 50.000. Vale o menor.' },
+  velas: { km: 30000, meses: 36, kmGnv: 15000, fonte: 'MP / GNV', nota: 'Motor 8V (SOHC). Com GNV: limpar a cada ~5.000 km.' },
   cabos_bobina: { meses: 36 },
-  filtro_ar: { km: 30000, meses: 36, kmGnv: 10000, fonte: 'GM09V / GNV', nota: 'Plano GM: limpar na 2ª, 5ª e 8ª revisão.' },
-  filtro_combustivel: { km: 10000, meses: 12, fonte: 'GM09V' },
-  prefiltro_gargalo: { km: 30000, meses: 36, fonte: 'GM09V' },
-  prefiltro_bomba: { km: 30000, meses: 36, fonte: 'GM09V' },
-  liquido_arrefecimento: { km: 150000, meses: 60, fonte: 'GM09V', nota: 'Use o aditivo indicado no manual.' },
+  filtro_ar: { km: 30000, meses: 36, kmGnv: 10000, fonte: 'MP / GNV', nota: 'Manual: limpar na 2ª, 5ª e 8ª revisão.' },
+  filtro_combustivel: { km: 10000, meses: 12, fonte: 'MP' },
+  prefiltro_gargalo: { km: 30000, meses: 36, fonte: 'MP' },
+  prefiltro_bomba: { km: 30000, meses: 36, fonte: 'MP' },
+  liquido_arrefecimento: { km: 150000, meses: 60, fonte: 'MP', nota: '7 L, aditivo ACDelco alaranjado 35% a 50% com água potável.' },
   arrefecimento_componentes: { km: 10000, meses: 12 },
-  oleo_cambio: { nome: 'Nível do óleo do câmbio', km: 10000, meses: 12, fonte: 'GM09V' },
-  pastilhas_discos: { km: 10000, meses: 12, fonte: 'GM09V' },
-  lonas_tambores: { km: 20000, meses: 24, fonte: 'GM09V' },
-  fluido_freio: { km: 30000, meses: 24, fonte: 'GM09V', nome: 'Fluido de freio e embreagem' },
-  freio_estacionamento: { km: 10000, meses: 12, fonte: 'GM09V' },
-  direcao_fluido: { km: 10000, meses: 12, fonte: 'GM09V' },
-  direcao_folgas: { km: 20000, meses: 24, fonte: 'GM09V', nota: 'Mangueiras da hidráulica a cada 30.000 km; folgas e coifas a cada 20.000 km.' },
-  amortecedores: { km: 10000, meses: 12, fonte: 'GM09V' },
-  suspensao_buchas: { km: 20000, meses: 24, fonte: 'GM09V / PR', nota: 'Plano GM: guarnições e protetores de pó a cada 20.000 km.' },
-  rodizio: { km: 10000, meses: 12, fonte: 'GM09V' },
-  pneus_desgaste: { km: 10000, meses: 12, fonte: 'GM09V' },
-  filtro_antipolen: { km: 20000, meses: 24, fonte: 'GM09V' },
-  ar_funcionamento: { km: 30000, meses: 36, fonte: 'GM09V' },
-  scanner_iluminacao: { km: 10000, meses: 12, fonte: 'GM09V' },
-  cintos_corrosao: { km: 10000, meses: 12, fonte: 'GM09V' },
+  oleo_cambio: { nome: 'Nível do óleo do câmbio', km: 10000, meses: 12, fonte: 'MP', nota: 'Manual: óleo sintético SAE 75W85 vermelho, 1,6 L, não precisa trocar. Automático: Dexron III-E.' },
+  pastilhas_discos: { km: 10000, meses: 12, fonte: 'MP' },
+  lonas_tambores: { km: 20000, meses: 24, fonte: 'MP' },
+  fluido_freio: { km: 30000, meses: 24, fonte: 'MP', nome: 'Fluido de freio e embreagem', nota: 'DOT 4, 0,5 L.' },
+  freio_estacionamento: { km: 10000, meses: 12, fonte: 'MP' },
+  direcao_fluido: { km: 10000, meses: 12, fonte: 'MP', nota: 'Dexron II, 1 L; não precisa trocar.' },
+  direcao_folgas: { km: 20000, meses: 24, fonte: 'MP' },
+  amortecedores: { km: 10000, meses: 12, fonte: 'MP' },
+  suspensao_buchas: { km: 20000, meses: 24, fonte: 'MP / PR', nota: 'Manual: guarnições e protetores de pó a cada 20.000 km.' },
+  rodizio: { km: 10000, meses: 12, fonte: 'MP' },
+  pneus_desgaste: { km: 10000, meses: 12, fonte: 'MP' },
+  filtro_antipolen: { km: 10000, meses: 12, fonte: 'MP', nota: 'Plano GM 2009: 20.000 km. Vale o menor.' },
+  ar_funcionamento: { km: 10000, meses: 12, fonte: 'MP' },
+  scanner_iluminacao: { km: 10000, meses: 12, fonte: 'MP' },
+  cintos_corrosao: { km: 10000, meses: 12, fonte: 'MP' },
 };
 
 /** Itens que só existem no plano do Vectra. */
 const EXTRAS_VECTRA: readonly ItemCatalogo[] = [
-  { id: 'oleo_cambio_automatico', sistema: 'Transmissão', nome: 'Óleo do câmbio automático', acao: 'trocar', km: 60000, meses: 48, kmSevero: 40000, mesesSevero: 24, risco: 4, fonte: 'GM09V', nota: 'Só para câmbio automático. Carro manual: marque "Não se aplica".' },
-  { id: 'farois_foco', sistema: 'Elétrica', nome: 'Regulagem do foco dos faróis', acao: 'verificar', km: 40000, meses: 48, risco: 1, fonte: 'GM09V' },
+  { id: 'oleo_cambio_automatico', sistema: 'Transmissão', nome: 'Óleo do câmbio automático', acao: 'trocar', km: 60000, meses: 48, kmSevero: 40000, mesesSevero: 24, risco: 4, fonte: 'MP', nota: 'Dexron III-E, 7 L. Só para câmbio automático. Carro manual: marque "Não se aplica".' },
+  { id: 'farois_foco', sistema: 'Elétrica', nome: 'Regulagem do foco dos faróis', acao: 'verificar', km: 30000, meses: 36, risco: 1, fonte: 'MP' },
 ];
 
 function comSistemaAgrupado(itens: ItemCatalogo[]): ItemCatalogo[] {

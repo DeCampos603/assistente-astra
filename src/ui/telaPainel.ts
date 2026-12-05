@@ -7,6 +7,7 @@ import { atual, conferirKm, NOME_ORIGEM, recarregar, repo } from './contexto';
 import { confirmar, formulario } from './dialogo';
 import { html, type Bruto } from './html';
 import { novoId } from '../data/repo';
+import { ICONES } from './icones';
 
 export const ROTULO_ESTADO: Record<EstadoItem, string> = {
   vencida: 'Vencida',
@@ -29,11 +30,35 @@ export function resumoPrazo(s: SituacaoItem): string {
   return partes.join(' · ');
 }
 
+/** Barra com a fração do intervalo já consumida. */
+export function barra(s: SituacaoItem): Bruto {
+  if (s.progresso === null) return html``;
+  const p = Math.min(1, s.progresso);
+  return html`<div class="barra cor-${s.estado}" role="img" aria-label="${Math.round(s.progresso * 100)}% do intervalo usado"><span style="--p:${p.toFixed(3)}"></span></div>
+    <div class="barra-legenda"><span>${Math.round(s.progresso * 100)}% do intervalo</span><span>${s.proximoKm !== null ? formatarKm(s.proximoKm) : formatarData(s.dataLimiteMeses)}</span></div>`;
+}
+
 function cartaoFila(s: SituacaoItem): Bruto {
   return html`<li class="linha-item">
-    <div><strong>${s.item.nome}</strong> ${chip(s.estado)}</div>
+    <div class="item-topo"><strong>${s.item.nome}</strong>${chip(s.estado)}</div>
+    ${barra(s)}
     <div class="sub">${resumoPrazo(s)}</div>
   </li>`;
+}
+
+const RAIO = 88;
+const CIRC = 2 * Math.PI * RAIO;
+const ARCO = CIRC * 0.75;
+
+function anel(s: SituacaoItem | undefined): Bruto {
+  const p = Math.min(1, s?.progresso ?? 0);
+  const off = ARCO * (1 - p);
+  return html`<svg class="anel cor-${s?.estado ?? 'em_dia'}" viewBox="0 0 200 200" aria-hidden="true">
+    <circle class="tick" cx="100" cy="100" r="98" fill="none" stroke-width="3" stroke-dasharray="1.5 10.3"></circle>
+    <circle class="trilha" cx="100" cy="100" r="${RAIO}" fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="${ARCO.toFixed(1)} ${CIRC.toFixed(1)}"></circle>
+    <circle class="valor" cx="100" cy="100" r="${RAIO}" fill="none" stroke-width="9" stroke-linecap="round"
+      stroke-dasharray="${ARCO.toFixed(1)} ${CIRC.toFixed(1)}" style="--off:${off.toFixed(1)};--total:${ARCO.toFixed(1)}"></circle>
+  </svg>`;
 }
 
 export function telaPainel(): Bruto {
@@ -42,43 +67,57 @@ export function telaPainel(): Bruto {
   const pontos = pontosKm(dados).sort(compararPontos).reverse();
   const vencidas = p.fila.filter((s) => s.estado === 'vencida').length;
   const custo = p.custoPorKm;
+  const urgente = p.itens.filter((s) => s.progresso !== null).sort((a, b) => (b.progresso ?? 0) - (a.progresso ?? 0))[0];
 
   return html`
-  <section class="km-topo">
-    <button class="km-botao" data-acao="editar-km" aria-label="Atualizar km atual">
-      <span class="km-rotulo">Km atual</span>
-      <span class="km-valor">${p.kmAtual === null ? 'Informar' : formatarKm(p.kmAtual)}</span>
-      <span class="km-dica">${p.pontoAtual ? `${NOME_ORIGEM[p.pontoAtual.origem]}, ${formatarData(p.pontoAtual.data)} · toque para atualizar` : 'toque para informar'}</span>
+  <section class="hero">
+    <button class="anel-botao" data-acao="editar-km" aria-label="Atualizar km atual">
+      ${anel(urgente)}
+      <span class="anel-centro">
+        <span class="anel-rotulo">KM ATUAL</span>
+        <span class="anel-km">${p.kmAtual === null ? '---' : html`<span data-contar="${p.kmAtual}">${formatarKm(p.kmAtual).replace(' km', '')}</span>`}<small>KM</small></span>
+        <span class="anel-dica">${ICONES.editar} toque para atualizar</span>
+      </span>
     </button>
-    <p class="sub centro">${r.medido ? `${formatarNumero(r.kmPorDia)} km/dia (medido)` : `≈ ${formatarNumero(r.kmPorDia)} km/dia (estimado pelo km/mês em Mais)`}</p>
+    <div class="hero-lado">
+      ${urgente ? html`<p class="proxima cor-${urgente.estado}">Mais próxima: <strong>${urgente.item.nome}</strong><br><span class="sub">${resumoPrazo(urgente)}</span></p>` : ''}
+      <div class="hero-pills">
+        <span class="pill">${ICONES.raio}<strong>${formatarNumero(r.kmPorDia)}</strong> km/dia ${r.medido ? 'medido' : 'estimado'}</span>
+        ${p.pontoAtual ? html`<span class="pill">${NOME_ORIGEM[p.pontoAtual.origem]} · <strong>${formatarData(p.pontoAtual.data)}</strong></span>` : ''}
+      </div>
+    </div>
   </section>
 
   <section class="cartao">
     <h2>Prioridades ${vencidas ? html`<span class="chip vencida">${vencidas} vencida${vencidas > 1 ? 's' : ''}</span>` : ''}</h2>
     ${p.fila.length
       ? html`<ul class="lista">${p.fila.slice(0, 5).map(cartaoFila)}</ul>
-        ${p.fila.length > 5 ? html`<a class="link" href="#manutencao?f=atencao">Ver todas (${p.fila.length})</a>` : ''}`
-      : html`<p class="sub">Nada vencido ou vencendo nos próximos ${formatarKm(dados.config.limiteKmBreve)} / ${dados.config.limiteDiasBreve} dias.</p>`}
+        ${p.fila.length > 5 ? html`<a class="link" href="#manutencao?f=atencao">Ver todas (${p.fila.length}) ${ICONES.seta}</a>` : ''}`
+      : html`<p class="vazio">${ICONES.check} Nada vencido ou vencendo nos próximos ${formatarKm(dados.config.limiteKmBreve)} / ${dados.config.limiteDiasBreve} dias.</p>`}
     ${p.semHistorico.length
-      ? html`<a class="aviso" href="#manutencao?f=sem_historico">${p.semHistorico.length} itens sem histórico. Informe quando foram feitos ou marque "não se aplica".</a>`
+      ? html`<a class="aviso" href="#manutencao?f=sem_historico"><span><strong class="mono">${p.semHistorico.length}</strong> itens sem histórico. Informe quando foram feitos ou marque "não se aplica".</span>${ICONES.seta}</a>`
       : ''}
   </section>
 
-  <section class="cartao grade">
-    <div><span class="sub">Custo por km</span><strong>${custo ? formatarReais(custo.totalCentavosPorKm) : '—'}</strong>
-      <span class="sub">${custo ? `combustível ${formatarReais(custo.combustivelCentavosPorKm)} · ${formatarKm(custo.kmRodados)} desde ${formatarData(custo.desde)}` : 'precisa de 2 leituras datadas'}</span></div>
-    <div><span class="sub">Gasto do mês</span><strong>${formatarReais(p.gastoMesCentavos)}</strong></div>
-    <div><span class="sub">Previsão 12 meses</span><strong>${formatarReais(p.previsao.manutencaoCentavos + p.previsao.combustivelCentavos)}</strong>
-      <span class="sub">manutenção ${formatarReais(p.previsao.manutencaoCentavos)} · combustível ${formatarReais(p.previsao.combustivelCentavos)}${p.previsao.itensSemCusto ? ` · ${p.previsao.itensSemCusto} itens sem custo estimado` : ''}</span></div>
+  <section class="cartao">
+    <h2>Custos</h2>
+    <div class="grade">
+      <div class="metrica"><span class="rotulo">Custo/km</span><strong>${custo ? formatarReais(custo.totalCentavosPorKm) : '—'}</strong>
+        <span class="sub">${custo ? `combustível ${formatarReais(custo.combustivelCentavosPorKm)}` : 'precisa de 2 leituras datadas'}</span></div>
+      <div class="metrica"><span class="rotulo">Mês</span><strong>${formatarReais(p.gastoMesCentavos)}</strong>
+        <span class="sub">${custo ? `${formatarKm(custo.kmRodados)} desde ${formatarData(custo.desde)}` : 'gasto lançado'}</span></div>
+      <div class="metrica larga"><span class="rotulo">Previsão 12 meses</span><strong>${formatarReais(p.previsao.manutencaoCentavos + p.previsao.combustivelCentavos)}</strong>
+        <span class="sub">manutenção ${formatarReais(p.previsao.manutencaoCentavos)} · combustível ${formatarReais(p.previsao.combustivelCentavos)}${p.previsao.itensSemCusto ? ` · ${p.previsao.itensSemCusto} itens sem custo` : ''}</span></div>
+    </div>
   </section>
 
   <section class="cartao">
     <h2>Histórico de km</h2>
     ${pontos.length ? html`<ul class="lista">${pontos.slice(0, 15).map((pt) => html`<li class="linha-item linha-acoes">
-        <div><strong>${formatarKm(pt.km)}</strong> <span class="sub">${formatarData(pt.data)} · ${NOME_ORIGEM[pt.origem]}</span></div>
+        <div><strong class="mono">${formatarKm(pt.km)}</strong> <span class="sub">${formatarData(pt.data)} · ${NOME_ORIGEM[pt.origem]}</span></div>
         ${pt.origem === 'manual'
-          ? html`<div class="acoes"><button class="btn mini" data-acao="editar-leitura" data-id="${pt.refId}">Editar</button><button class="btn mini perigo" data-acao="apagar-leitura" data-id="${pt.refId}">Apagar</button></div>`
-          : html`<a class="btn mini" href="#${pt.origem === 'servico' ? 'servicos' : 'abastecer'}">Abrir</a>`}
+          ? html`<div class="acoes"><button class="btn mini" data-acao="editar-leitura" data-id="${pt.refId}" aria-label="Editar">${ICONES.editar}</button><button class="btn mini perigo" data-acao="apagar-leitura" data-id="${pt.refId}" aria-label="Apagar">${ICONES.lixo}</button></div>`
+          : html`<a class="btn mini" href="#${pt.origem === 'servico' ? 'servicos' : 'abastecer'}">Abrir ${ICONES.seta}</a>`}
       </li>`)}</ul>` : html`<p class="sub">Nenhuma leitura ainda.</p>`}
   </section>`;
 }

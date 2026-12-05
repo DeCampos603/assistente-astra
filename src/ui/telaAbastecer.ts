@@ -5,6 +5,7 @@ import type { Abastecimento, Combustivel } from '../domain/types';
 import { atual, conferirKm, recarregar, repo } from './contexto';
 import { confirmar, formulario } from './dialogo';
 import { html, type Bruto } from './html';
+import { ICONES } from './icones';
 
 export const NOME_COMBUSTIVEL: Record<Combustivel, string> = {
   gnv: 'GNV',
@@ -19,12 +20,12 @@ export function telaAbastecer(): Bruto {
   const lista = [...atual().dados.abastecimentos].sort((a, b) => diaNumero(b.data) - diaNumero(a.data) || b.km - a.km);
   return html`
     <button class="btn primario largo" data-acao="abastecer-novo">+ Registrar abastecimento</button>
-    ${lista.length ? html`<ul class="lista-cartoes">${lista.map((a) => html`<li class="cartao item">
+    ${lista.length ? html`<ul class="lista-cartoes">${lista.map((a, i) => html`<li class="cartao item" style="--i:${i}">
       <div class="item-topo"><div><strong>${NOME_COMBUSTIVEL[a.combustivel]}</strong> <span class="sub">${formatarData(a.data)} · ${formatarKm(a.km)}</span></div>
-        <strong>${formatarReais(a.totalCentavos)}</strong></div>
+        <strong class="mono">${formatarReais(a.totalCentavos)}</strong></div>
       <div class="sub">${formatarNumero(a.quantidade)} ${unidade(a.combustivel)} · ${formatarReais(a.totalCentavos / a.quantidade)}/${unidade(a.combustivel)}${a.tanqueCheio ? ' · cheio' : ''}${a.posto ? ` · ${a.posto}` : ''}</div>
-      <div class="acoes"><button class="btn mini" data-acao="abastecer-editar" data-id="${a.id}">Editar</button>
-        <button class="btn mini perigo" data-acao="abastecer-apagar" data-id="${a.id}">Apagar</button></div>
+      <div class="acoes"><button class="btn mini" data-acao="abastecer-editar" data-id="${a.id}" aria-label="Editar">${ICONES.editar} Editar</button>
+        <button class="btn mini perigo" data-acao="abastecer-apagar" data-id="${a.id}" aria-label="Apagar">${ICONES.lixo}</button></div>
     </li>`)}</ul>` : html`<p class="sub centro">Nenhum abastecimento registrado.</p>`}`;
 }
 

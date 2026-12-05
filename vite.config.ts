@@ -12,13 +12,14 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'] },
       manifest: {
         name: 'Assistente Astra',
         short_name: 'Astra',
         description: 'Custos e manutenção do Chevrolet Astra',
         lang: 'pt-BR',
-        theme_color: '#1f3a5f',
-        background_color: '#0f1720',
+        theme_color: '#03080d',
+        background_color: '#03080d',
         display: 'standalone',
         start_url: base,
         scope: base,

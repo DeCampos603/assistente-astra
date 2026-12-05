@@ -6,6 +6,7 @@ import type { Servico } from '../domain/types';
 import { atual, conferirKm, recarregar, repo } from './contexto';
 import { confirmar, formulario } from './dialogo';
 import { html, type Bruto } from './html';
+import { ICONES } from './icones';
 
 const SISTEMAS = [...new Set(CATALOGO.map((i) => i.sistema))];
 
@@ -16,14 +17,14 @@ export function telaServicos(): Bruto {
   const servicos = [...atual().dados.servicos].sort(ordenar);
   return html`
     <button class="btn primario largo" data-acao="servico-novo">+ Registrar serviço</button>
-    ${servicos.length ? html`<ul class="lista-cartoes">${servicos.map((s) => html`<li class="cartao item">
-      <div class="item-topo"><div><strong>${formatarData(s.data)} · ${formatarKm(s.km)}</strong>${s.oficina ? html`<div class="sub">${s.oficina}</div>` : ''}</div>
-        <strong>${s.valorCentavos ? formatarReais(s.valorCentavos) : ''}</strong></div>
+    ${servicos.length ? html`<ul class="lista-cartoes">${servicos.map((s, i) => html`<li class="cartao item" style="--i:${i}">
+      <div class="item-topo"><div><strong class="mono">${formatarKm(s.km)}</strong> <span class="sub">${formatarData(s.data)}</span>${s.oficina ? html`<div class="sub">${s.oficina}</div>` : ''}</div>
+        <strong class="mono">${s.valorCentavos ? formatarReais(s.valorCentavos) : ''}</strong></div>
       ${s.itens.length ? html`<div>${s.itens.map((id) => itemCatalogo(id)?.nome ?? id).join(', ')}</div>` : ''}
       ${s.descricao ? html`<div class="sub">${s.descricao}</div>` : ''}
       ${s.data ? '' : html`<div class="sub alerta">Sem data: edite e informe para contar os prazos em meses.</div>`}
-      <div class="acoes"><button class="btn mini" data-acao="servico-editar" data-id="${s.id}">Editar</button>
-        <button class="btn mini perigo" data-acao="servico-apagar" data-id="${s.id}">Apagar</button></div>
+      <div class="acoes"><button class="btn mini" data-acao="servico-editar" data-id="${s.id}" aria-label="Editar">${ICONES.editar} Editar</button>
+        <button class="btn mini perigo" data-acao="servico-apagar" data-id="${s.id}" aria-label="Apagar">${ICONES.lixo}</button></div>
     </li>`)}</ul>` : html`<p class="sub centro">Nenhum serviço registrado.</p>`}`;
 }
 

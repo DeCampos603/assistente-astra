@@ -213,12 +213,12 @@ h2::before { content: ''; width: 14px; height: 2px; background: var(--ciano); bo
 /* Navegação inferior */
 .abas {
   position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 10px); transform: translateX(-50%); z-index: 6;
-  width: min(560px, calc(100vw - 20px)); display: grid; grid-template-columns: repeat(5, 1fr);
+  width: min(600px, calc(100vw - 16px)); display: grid; grid-template-columns: repeat(6, 1fr);
   background: var(--vidro-forte); border: 1px solid var(--linha-forte); border-radius: 22px;
   backdrop-filter: blur(18px) saturate(160%); box-shadow: 0 16px 50px -12px rgb(0 0 0 / 0.9), 0 0 30px -14px var(--ciano-glow);
   padding: 6px;
 }
-.abas a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; border-radius: 16px; color: var(--sub); text-decoration: none; font-size: 0.68rem; font-weight: 500; letter-spacing: 0.02em; transition: color 0.25s, background 0.3s var(--ease); }
+.abas a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; border-radius: 16px; color: var(--sub); text-decoration: none; font-size: 0.64rem; font-weight: 500; letter-spacing: 0; transition: color 0.25s, background 0.3s var(--ease); }
 .abas a svg { width: 22px; height: 22px; transition: transform 0.3s var(--ease), filter 0.3s; }
 .abas a.ativa { color: var(--ciano); background: rgb(62 232 255 / 0.1); }
 .abas a.ativa svg { transform: translateY(-1px) scale(1.08); filter: drop-shadow(0 0 6px var(--ciano)); }
@@ -254,6 +254,14 @@ fieldset { border: 1px solid var(--linha); border-radius: 12px; padding: 0.5rem 
 legend { color: var(--sub); font-size: 0.85rem; padding: 0 0.3rem; }
 details summary { cursor: pointer; min-height: 42px; display: flex; align-items: center; font-weight: 600; color: var(--txt); }
 details summary::marker { color: var(--ciano); }
+.busca input { width: 100%; }
+details.ajuda summary { justify-content: space-between; gap: 0.6rem; }
+details.ajuda summary .sub { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.06em; white-space: nowrap; }
+details.ajuda[open] summary { margin-bottom: 0.4rem; color: var(--ciano); }
+details.ajuda ol, details.ajuda ul { margin: 0.4rem 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; }
+details.ajuda ul.dicas { list-style: none; padding-left: 0; }
+details.ajuda ul.dicas li { padding-left: 1.1rem; position: relative; color: var(--sub); }
+details.ajuda ul.dicas li::before { content: ''; position: absolute; left: 0.2rem; top: 0.55em; width: 6px; height: 6px; border-radius: 50%; background: var(--breve); box-shadow: 0 0 6px var(--breve); }
 form.cartao { display: flex; flex-direction: column; gap: 0.8rem; }
 
 ::selection { background: rgb(62 232 255 / 0.35); }

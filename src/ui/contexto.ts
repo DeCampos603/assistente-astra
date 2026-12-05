@@ -6,7 +6,7 @@ import { pontosKm, validarNovaLeitura } from '../domain/km';
 import { calcularPainel, type Painel } from '../domain/painel';
 import { hojeLocal } from '../domain/datas';
 import type { Catalogo, Dados, IsoDate, OrigemLeitura, PontoKm } from '../domain/types';
-import { obterCatalogo } from '../domain/catalogo';
+import { catalogoEfetivo } from '../domain/catalogo';
 import type { Licenca } from '../licenca/licenca';
 import { avisar, confirmar, escolher } from './dialogo';
 import { html } from './html';
@@ -46,7 +46,7 @@ export async function recarregar(): Promise<void> {
     return;
   }
   const dados = await repo.carregar();
-  const catalogo = obterCatalogo(licencaAtiva.veiculo.catalogo);
+  const catalogo = catalogoEfetivo(dados.config.catalogo, licencaAtiva.veiculo.catalogo);
   estado = { dados, catalogo, licenca: licencaAtiva, painel: calcularPainel(dados, hojeLocal(), catalogo) };
   aoMudar();
 }

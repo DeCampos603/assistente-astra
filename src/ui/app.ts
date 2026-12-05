@@ -1,5 +1,6 @@
 import { atual, definirLicenca, definirRender, licencaAtual, recarregar, temEstado } from './contexto';
 import { ativar, carregarLicenca, telaAtivacao, trocarLicenca } from './telaAtivacao';
+import { filtrarAjuda, telaAjuda } from './telaAjuda';
 import { avisar } from './dialogo';
 import { html, type Bruto } from './html';
 import { ICONES } from './icones';
@@ -9,12 +10,13 @@ import { exportar, importar, salvarConfig, telaMais } from './telaMais';
 import { apagarLeitura, editarLeitura, novaLeitura, telaPainel } from './telaPainel';
 import { apagarServico, editarServico, novoServico, telaServicos } from './telaServicos';
 
-type Rota = 'painel' | 'manutencao' | 'servicos' | 'abastecer' | 'mais';
+type Rota = 'painel' | 'manutencao' | 'servicos' | 'abastecer' | 'ajuda' | 'mais';
 const ABAS: [Rota, string][] = [
   ['painel', 'Painel'],
   ['manutencao', 'Manutenção'],
   ['servicos', 'Serviços'],
   ['abastecer', 'Abastecer'],
+  ['ajuda', 'Ajuda'],
   ['mais', 'Mais'],
 ];
 
@@ -55,6 +57,7 @@ function conteudo(rota: Rota, params: URLSearchParams): Bruto {
     case 'manutencao': return telaManutencao(params);
     case 'servicos': return telaServicos();
     case 'abastecer': return telaAbastecer();
+    case 'ajuda': return telaAjuda(params);
     case 'mais': return telaMais(persistente);
     default: return telaPainel();
   }
@@ -70,7 +73,7 @@ function render(): void {
     return;
   }
   const { rota, params } = rotaAtual();
-  const titulo = ABAS.find(([r]) => r === rota)?.[1] ?? '';
+  const titulo = rota === 'ajuda' ? 'Curiosidades e ajuda' : ABAS.find(([r]) => r === rota)?.[1] ?? '';
   const vencidas = atual().painel.fila.filter((s) => s.estado === 'vencida').length;
   const chave = location.hash || '#painel';
   const entrada = chave !== ultimaRota;
@@ -130,6 +133,10 @@ export async function iniciar(): Promise<void> {
     if (form.dataset.form !== 'config') return;
     ev.preventDefault();
     void executar(() => salvarConfig(form));
+  });
+  document.addEventListener('input', (ev) => {
+    const input = ev.target as HTMLInputElement;
+    if (input.matches('[data-busca-ajuda]')) filtrarAjuda(input.value);
   });
   document.addEventListener('change', (ev) => {
     const input = ev.target as HTMLInputElement;

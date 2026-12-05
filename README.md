@@ -23,4 +23,5 @@ Publicação: Netlify conectado ao repositório (`netlify.toml`, roda os testes 
 ## Licenças e modelos
 
 - O app só abre com licença assinada (ver `LICENCAS.md`).
-- Plano de manutenção por modelo em `src/domain/catalogo.ts` (genérico + Astra). A licença define o modelo.
+- Plano de manutenção por modelo em `src/domain/catalogo.ts` (genérico, Astra 2.0 8V e Vectra 2.0 8V 2006-2011). A licença define o plano inicial; o cliente pode trocar em Mais sem licença nova.
+- Aba **Curiosidades e ajuda** em `src/domain/ajuda.ts`: tutoriais resumidos do manual de cada modelo (emergência, dia a dia, luzes do painel, ficha técnica), com busca. Texto escrito com palavras próprias e página de referência; nunca copiar o manual. Modelo sem guia mostra só dicas universais.

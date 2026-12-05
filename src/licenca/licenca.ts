@@ -21,6 +21,8 @@ export interface Licenca {
   id: string;
   nome: string;
   email?: string;
+  /** CPF mascarado (***.456.789-**): identifica o cliente sem expor o número. Licenças antigas não têm. */
+  cpfMascarado?: string;
   veiculo: VeiculoLicenca;
   plano: string;
   emitidoEm: string;
@@ -48,6 +50,7 @@ function validarPayload(x: unknown): Licenca | null {
     l.v === 1 && typeof l.id === 'string' && l.id.length > 0 &&
     typeof l.nome === 'string' && l.nome.trim().length > 0 &&
     (l.email === undefined || typeof l.email === 'string') &&
+    (l.cpfMascarado === undefined || (typeof l.cpfMascarado === 'string' && /^\*{3}\.\d{3}\.\d{3}-\*{2}$/.test(l.cpfMascarado))) &&
     typeof l.plano === 'string' && typeof l.emitidoEm === 'string' && dataValida(l.emitidoEm) &&
     typeof v === 'object' && v !== null &&
     typeof v.modelo === 'string' && typeof v.catalogo === 'string' &&

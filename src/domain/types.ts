@@ -82,6 +82,8 @@ export interface Config {
   kmPorMesEstimado: number;
   limiteKmBreve: number;
   limiteDiasBreve: number;
+  /** Plano escolhido em Mais; sem valor, vale o plano da licença. */
+  catalogo?: string;
 }
 
 export const CONFIG_PADRAO: Config = {

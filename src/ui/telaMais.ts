@@ -50,7 +50,7 @@ export function telaMais(persistente: boolean | null): Bruto {
 
   <section class="cartao">
     <h2>Sobre</h2>
-    <p class="sub">Assistente v${__APP_VERSION__}.
+    <p class="sub">Gestão de Manutenção v${__APP_VERSION__}.
       Selos: MP manual, GM09 plano GM 2009 (Astra), GM09V plano GM 2009 (Vectra), GNV setor de GNV, PR prática de oficina (não é do fabricante).</p>
   </section>`;
 }

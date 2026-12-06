@@ -14,9 +14,9 @@ export default defineConfig({
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'] },
       manifest: {
-        name: 'Assistente Astra',
-        short_name: 'Astra',
-        description: 'Custos e manutenção do Chevrolet Astra',
+        name: 'Gestão de Manutenção',
+        short_name: 'Manutenção',
+        description: 'Plano de revisões, custos e manutenção do seu carro',
         lang: 'pt-BR',
         theme_color: '#03080d',
         background_color: '#03080d',

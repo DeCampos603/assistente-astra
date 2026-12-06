@@ -79,7 +79,7 @@ function render(): void {
   const entrada = chave !== ultimaRota;
   ultimaRota = chave;
   raiz.innerHTML = html`
-    <header class="topo"><h1>${rota === 'painel' ? html`<span class="marca">${atual().licenca.veiculo.modelo}</span> · Assistente` : titulo}</h1><span class="status">LOCAL · OFFLINE OK</span></header>
+    <header class="topo"><h1>${rota === 'painel' ? html`<span class="marca">${atual().licenca.veiculo.modelo}</span> · Manutenção` : titulo}</h1><span class="status">LOCAL · OFFLINE OK</span></header>
     <main id="conteudo" class="${entrada ? 'entrada' : ''}">${conteudo(rota, params)}</main>
     <nav class="abas">${ABAS.map(([r, nome]) => html`<a href="#${r}" class="${r === rota ? 'ativa' : ''}" ${r === rota ? html`aria-current="page"` : ''}>
       ${ICONES[r]}<span>${nome}</span>${r === 'manutencao' && vencidas ? html`<span class="badge">${vencidas}</span>` : ''}</a>`)}</nav>`.valor;

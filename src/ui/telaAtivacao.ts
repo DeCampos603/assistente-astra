@@ -10,7 +10,7 @@ export function telaAtivacao(): Bruto {
   return html`
   <section class="ativacao">
     <div class="ativacao-logo" aria-hidden="true"><img src="icon.svg" alt="" width="96" height="96"></div>
-    <h1>Ative seu Assistente</h1>
+    <h1>Ative a Gestão de Manutenção</h1>
     <p class="sub">Cole a chave de licença que você recebeu, ou abra o link de ativação neste aparelho.</p>
     <form class="cartao" data-form="ativar">
       <label>Chave de licença<textarea name="licenca" rows="4" spellcheck="false" autocomplete="off" placeholder="ASTRA1.…" required></textarea></label>

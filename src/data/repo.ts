@@ -101,7 +101,7 @@ function lista<T>(x: unknown, nome: string, ok: (v: Record<string, unknown>) => 
 }
 
 export function validarBackup(x: unknown): Backup {
-  if (!ehObj(x) || x.app !== 'assistente-astra') throw new ErroBackup('Arquivo não é um backup do Assistente Astra.');
+  if (!ehObj(x) || x.app !== 'assistente-astra') throw new ErroBackup('Arquivo não é um backup da Gestão de Manutenção.');
   if (x.versao !== 1) throw new ErroBackup(`Versão de backup não suportada: ${String(x.versao)}.`);
   const leituras = lista<LeituraKm>(x.leituras, 'leituras', (v) => ehTexto(v.id) && ehData(v.data) && ehInt(v.km) && typeof v.criadoEm === 'number');
   const servicos = lista<Servico>(x.servicos, 'servicos', (v) =>

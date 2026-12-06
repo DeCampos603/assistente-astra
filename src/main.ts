@@ -1,8 +1,10 @@
 import './styles.css';
 import { registerSW } from 'virtual:pwa-register';
 import { iniciar } from './ui/app';
+import { desviarDeSelos } from './ui/selo';
 
 registerSW({ immediate: true });
+desviarDeSelos();
 iniciar().catch((e: unknown) => {
   console.error(e);
   const raiz = document.getElementById('app');

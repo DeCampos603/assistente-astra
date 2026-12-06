@@ -1,6 +1,6 @@
-# Assistente Astra
+# Gestão de Manutenção
 
-App pessoal (PWA) de custos e manutenção do Chevrolet Astra 2.0 8V Flex + GNV. Planejamento completo em `PLANEJAMENTO.md` (fora deste repositório).
+PWA de plano de revisões, custos e manutenção do carro, vendido com licença por cliente (planos por modelo: Astra, Vectra e genérico). Nasceu como app pessoal do Astra 2.0 8V Flex + GNV; o repositório e o banco local mantêm o nome técnico `assistente-astra` para não perder dados nem backups. Planejamento completo em `PLANEJAMENTO.md` (fora deste repositório).
 
 ## Como funciona
 

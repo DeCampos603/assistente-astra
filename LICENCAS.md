@@ -24,7 +24,7 @@ node scripts/gerar-licenca.mjs --cpf 123.456.789-09 --nome "Nome do Cliente" --m
 - `--cpf` (obrigatório) é a **chave única do cliente**. O script confere os dígitos e **recusa CPF já registrado**.
   - O CPF completo fica só no seu `registro.csv` e na cópia em `emitidas\`. A licença leva apenas o CPF mascarado (`***.456.789-**`), que o app mostra em Mais junto do nome. O link é legível por quem o recebe, por isso o número inteiro nunca vai nele (LGPD).
   - Para emitir outra licença do mesmo cliente (trocou de carro, nome errado), repita com `--reemitir`. O id da licença continua o mesmo.
-- `--catalogo`: `generico`, `astra-2007-flex-gnv` ou `vectra-2006-2011-2-0-8v` (novos modelos entram em `src/domain/catalogo.ts`).
+- `--catalogo`: `generico`, `astra-2007-flex-gnv`, `vectra-2006-2011-2-0-8v` ou `peugeot-208-1-6-16v-2015-2019` (novos modelos entram em `src/domain/catalogo.ts`).
   - Se o modelo do cliente ainda não tem plano, emita com `generico`. Quando o plano dele for publicado, o cliente escolhe em **Mais > Plano de manutenção**, sem licença nova.
 - `--gnv`: só se o carro tiver GNV. Opcionais: `--email`, `--plano` (padrão `vitalicio`), `--url` (padrão `https://cronograma-manutencao.netlify.app/`).
 - Imprime o **link de ativação**: envie ao cliente; ao abrir no celular, o app ativa sozinho.

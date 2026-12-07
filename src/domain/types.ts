@@ -21,6 +21,8 @@ export interface ItemCatalogo {
   risco: number;
   fonte: string;
   nota?: string;
+  /** Peça que este modelo não tem: o item fica desligado (o id continua para manter backups compatíveis). */
+  naoAplica?: boolean;
 }
 
 export interface Catalogo {

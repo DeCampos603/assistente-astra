@@ -86,7 +86,7 @@ export async function itemAjustar(id: string): Promise<void> {
     <label>Intervalo em km<input name="km" inputmode="numeric" value="${a?.km ?? ''}" placeholder="padrão: ${padraoKm}"></label>
     <label>Intervalo em meses<input name="meses" inputmode="numeric" value="${a?.meses ?? ''}" placeholder="padrão: ${padraoMeses}"></label>
     <label>Custo estimado por vez (R$)<input name="custo" inputmode="decimal" value="${a?.custoEstimadoCentavos ? (a.custoEstimadoCentavos / 100).toFixed(2).replace('.', ',') : ''}" placeholder="usado na previsão de gastos"></label>
-    <label class="check"><input type="checkbox" name="ativo" ${a?.ativo === false ? '' : 'checked'}> Item ativo no plano</label>
+    <label class="check"><input type="checkbox" name="ativo" ${itemAtivo(item, a, atual().dados.config) ? 'checked' : ''}> Item ativo no plano</label>
     <p class="sub">Deixe em branco para usar o padrão do catálogo.</p>`, async (f) => {
     const kmTxt = String(f.get('km') ?? '').trim();
     const mesesTxt = String(f.get('meses') ?? '').trim();

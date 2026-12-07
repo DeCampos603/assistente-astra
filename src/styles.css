@@ -185,6 +185,7 @@ h2::before { content: ''; width: 14px; height: 2px; background: var(--ciano); bo
 .aviso { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-top: 0.9rem; padding: 0.8rem 0.9rem; border-radius: 12px; border: 1px dashed var(--linha-forte); color: var(--txt); text-decoration: none; background: rgb(62 232 255 / 0.04); transition: background 0.2s; }
 .aviso:hover { background: rgb(62 232 255 / 0.09); }
 .aviso svg { color: var(--ciano); flex: none; }
+.aviso.bloco { display: block; margin: 0 0 0.9rem; }
 .link { color: var(--ciano); display: inline-flex; align-items: center; gap: 0.2rem; margin-top: 0.6rem; text-decoration: none; font-weight: 600; }
 .vazio { display: flex; align-items: center; gap: 0.6rem; color: var(--sub); }
 .vazio svg { color: var(--dia); }

@@ -236,19 +236,26 @@ describe('catálogos por modelo', () => {
     const sistemas = CATALOGO_VECTRA.itens.map((i) => i.sistema);
     expect(sistemas.filter((s, i) => s !== sistemas[i - 1]).length).toBe(new Set(sistemas).size);
   });
-  it('208: revisão de 10.000 km, correia a 80.000 e peças GM desligadas sem perder o id', () => {
+  it('208: só o rodízio tem prazo (único que o manual traz); o resto o cliente define', () => {
     const d = base();
     const p = calc(d, '2026-12-05', CATALOGO_208);
     const item = (id: string) => p.itens.find((i) => i.item.id === id);
-    expect(item('oleo_motor')?.intervaloKm).toBe(10000);
-    expect(item('correia_dentada')).toMatchObject({ intervaloKm: 80000, intervaloMeses: 60 });
-    expect(item('liquido_arrefecimento')?.item.acao).toBe('verificar');
-    expect(CATALOGO_208.itens.map((i) => i.id)).toContain('prefiltro_gargalo');
+    expect(item('rodizio')).toMatchObject({ intervaloKm: 10000, intervaloMeses: null });
+    for (const id of ['oleo_motor', 'correia_dentada', 'velas', 'filtro_ar', 'fluido_freio']) {
+      expect(item(id)).toMatchObject({ intervaloKm: null, intervaloMeses: null, estado: 'sem_intervalo' });
+    }
+    // sem prazo inventado em nenhum item fora o rodízio e as regras legais do GNV
+    const comPrazo = CATALOGO_208.itens.filter((i) => i.km || i.meses || i.kmSevero || i.mesesSevero || i.kmGnv).map((i) => i.id);
+    expect(comPrazo.sort()).toEqual(['gnv_cilindro', 'gnv_csv', 'rodizio']);
+    expect(CATALOGO_208.itens.some((i) => i.id === 'oleo_cambio_automatico')).toBe(false);
+    expect(item('oleo_motor')?.item.nota).toContain('Definir intervalo');
+    // cliente define o prazo e o item passa a ser calculado
+    const p2 = calc({ ...d, ajustes: [{ itemId: 'oleo_motor', km: 10000, ativo: true }] }, '2026-12-05', CATALOGO_208);
+    expect(p2.itens.find((i) => i.item.id === 'oleo_motor')?.intervaloKm).toBe(10000);
     const cfg = d.config;
     const gargalo = CATALOGO_208.itens.find((i) => i.id === 'prefiltro_gargalo')!;
     expect(itemAtivo(gargalo, undefined, cfg)).toBe(false);
     expect(itemAtivo(gargalo, { itemId: 'prefiltro_gargalo', ativo: true }, cfg)).toBe(true);
-    expect(itemAtivo(CATALOGO_208.itens.find((i) => i.id === 'velas')!, undefined, cfg)).toBe(true);
   });
   it('plano escolhido em Mais vence o da licença; escolha inválida volta ao da licença', () => {
     expect(catalogoEfetivo(undefined, 'astra-2007-flex-gnv').id).toBe('astra-2007-flex-gnv');

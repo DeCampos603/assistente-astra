@@ -444,7 +444,7 @@ export const GUIA_208: GuiaModelo = {
         'Pare, espere alguns minutos com o motor ligado e depois desligue.',
         'Espere esfriar. Com o circuito sob pressão, o manual pede pelo menos uma hora antes de mexer.',
         'Para completar: gire a tampa do reservatório duas voltas com cuidado para aliviar a pressão, tire a tampa e complete até MAXI com o líquido indicado pela Peugeot.',
-        'Se a luz voltar, não siga viagem: chame socorro.',
+        'Se o problema continuar, procure a rede Peugeot.',
       ],
       dicas: ['A ventoinha pode ligar sozinha com a ignição desligada. Mantenha mãos e roupas longe.'],
     },
@@ -601,7 +601,7 @@ export const GUIA_208: GuiaModelo = {
     },
     {
       id: 'luz_oleo', categoria: 'Luzes do painel', titulo: 'Luz da pressão do óleo', pagina: '26',
-      texto: 'Acesa com o motor ligado: falha na lubrificação. Pare logo e desligue o motor; seguir pode fundir o motor.',
+      texto: 'Acesa com o motor ligado: falha no circuito de lubrificação. Pare assim que for seguro, desligue a ignição e procure a rede Peugeot.',
     },
     {
       id: 'luz_injecao', categoria: 'Luzes do painel', titulo: 'Luz do motor (autodiagnóstico)', pagina: '25',
@@ -629,13 +629,12 @@ export const GUIA_208: GuiaModelo = {
     },
     // Curiosidades
     {
-      id: 'ficha', categoria: 'Curiosidades', titulo: 'Ficha técnica (1.6 16V Flex Start)', pagina: '146 a 148',
+      id: 'ficha', categoria: 'Curiosidades', titulo: 'Ficha técnica (1.6 16V Flex Start)', pagina: '146',
       passos: [
-        '1.587 cm³, 4 cilindros, 16 válvulas.',
-        'Potência: 115 cv com gasolina e 122 cv com etanol.',
-        'Torque: 152 Nm (15,5 kgfm) com gasolina e 161 Nm (16,4 kgfm) com etanol, a 4.000 rpm.',
+        'Cilindrada: 1.587 cm³.',
+        'Potência máxima: 115 / 122 cv, a 6.000 / 5.800 rpm.',
+        'Torque máximo: 152 / 161 Nm a 4.000 rpm.',
         'Marcha lenta: 750 rpm.',
-        'Comprimento: 3,97 m. Entre-eixos: 2,54 m.',
       ],
     },
     {

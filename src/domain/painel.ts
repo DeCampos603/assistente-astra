@@ -80,6 +80,7 @@ const menorData = (a: IsoDate | null, b: IsoDate | null): IsoDate | null =>
 
 export function itemAtivo(item: ItemCatalogo, ajuste: AjustePlano | undefined, cfg: Config): boolean {
   if (ajuste) return ajuste.ativo;
+  if (item.naoAplica) return false;
   return item.sistema !== 'GNV' || cfg.usaGnv;
 }
 

@@ -1,6 +1,6 @@
 # Gestão de Manutenção
 
-PWA de plano de revisões, custos e manutenção do carro, vendido com licença por cliente (planos por modelo: Astra, Vectra e genérico). Nasceu como app pessoal do Astra 2.0 8V Flex + GNV; o repositório e o banco local mantêm o nome técnico `assistente-astra` para não perder dados nem backups. Planejamento completo em `PLANEJAMENTO.md` (fora deste repositório).
+PWA de plano de revisões, custos e manutenção do carro, vendido com licença por cliente (planos por modelo: Astra, Vectra, Peugeot 208 e genérico). Nasceu como app pessoal do Astra 2.0 8V Flex + GNV; o repositório e o banco local mantêm o nome técnico `assistente-astra` para não perder dados nem backups. Planejamento completo em `PLANEJAMENTO.md` (fora deste repositório).
 
 ## Como funciona
 
@@ -23,5 +23,5 @@ Publicação: Netlify conectado ao repositório (`netlify.toml`, roda os testes 
 ## Licenças e modelos
 
 - O app só abre com licença assinada (ver `LICENCAS.md`).
-- Plano de manutenção por modelo em `src/domain/catalogo.ts` (genérico, Astra 2.0 8V e Vectra 2.0 8V 2006-2011). A licença define o plano inicial; o cliente pode trocar em Mais sem licença nova.
+- Plano de manutenção por modelo em `src/domain/catalogo.ts` (genérico, Astra 2.0 8V e Vectra 2.0 8V 2006-2011 e Peugeot 208 1.6 16V Flex Start 2015-2019). Peça que o modelo não tem fica com `naoAplica` (id mantido para backups). A licença define o plano inicial; o cliente pode trocar em Mais sem licença nova.
 - Aba **Curiosidades e ajuda** em `src/domain/ajuda.ts`: tutoriais resumidos do manual de cada modelo (emergência, dia a dia, luzes do painel, ficha técnica), com busca. Texto escrito com palavras próprias e página de referência; nunca copiar o manual. Modelo sem guia mostra só dicas universais.

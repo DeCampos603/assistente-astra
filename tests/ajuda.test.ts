@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CATEGORIAS_AJUDA, filtrarTopicos, GUIA_ASTRA, GUIA_GENERICO, GUIA_VECTRA, guiaDoCatalogo } from '../src/domain/ajuda';
+import { CATEGORIAS_AJUDA, filtrarTopicos, GUIA_208, GUIA_ASTRA, GUIA_GENERICO, GUIA_VECTRA, guiaDoCatalogo } from '../src/domain/ajuda';
 import { CATALOGOS } from '../src/domain/catalogo';
 
 describe('curiosidades e ajuda', () => {
@@ -8,7 +8,7 @@ describe('curiosidades e ajuda', () => {
     expect(guiaDoCatalogo('nao-existe')).toBe(GUIA_GENERICO);
   });
   it('ids únicos, categorias válidas e conteúdo em todo tópico', () => {
-    for (const g of [GUIA_ASTRA, GUIA_VECTRA, GUIA_GENERICO]) {
+    for (const g of [GUIA_ASTRA, GUIA_VECTRA, GUIA_208, GUIA_GENERICO]) {
       const ids = g.topicos.map((t) => t.id);
       expect(new Set(ids).size).toBe(ids.length);
       for (const t of g.topicos) {
@@ -24,6 +24,11 @@ describe('curiosidades e ajuda', () => {
     expect(filtrarTopicos(GUIA_ASTRA.topicos, 'capacidades')[0]?.passos?.join(' ')).toContain('52 L');
     expect(GUIA_VECTRA.topicos.some((t) => t.id === 'cambio_auto')).toBe(true);
     expect(GUIA_ASTRA.topicos.some((t) => t.id === 'cambio_auto')).toBe(false);
+    const p = filtrarTopicos(GUIA_208.topicos, 'capacidades')[0];
+    expect(p?.passos?.join(' ')).toContain('55 L');
+    // 208 é Flex Start: sem tanquinho de partida a frio
+    expect(GUIA_208.topicos.some((t) => t.id === 'partida_frio')).toBe(false);
+    expect(filtrarTopicos(GUIA_208.topicos, 'pilha')[0]?.passos?.join(' ')).toContain('CR1620');
   });
   it('genérico não traz dados de um modelo específico', () => {
     const tudo = JSON.stringify(GUIA_GENERICO.topicos);

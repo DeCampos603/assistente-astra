@@ -396,7 +396,273 @@ export const GUIA_ASTRA = guiaGM({
   ],
 });
 
-const TOPICOS_UNIVERSAIS = ['pneu', 'chupeta', 'reboque', 'fusiveis', 'capo', 'pneus', 'lampadas', 'luz_oleo', 'luz_injecao', 'luz_bateria', 'luz_freio', 'luz_temp', 'luz_airbag'];
+/**
+ * Peugeot 208 1.6 16V Flex Start: o manual Peugeot tem outra estrutura, então os tópicos são próprios.
+ * Páginas do manual do proprietário 208, edição 16/17.
+ */
+export const GUIA_208: GuiaModelo = {
+  catalogo: 'peugeot-208-1-6-16v-2015-2019',
+  fonte: 'Manual do proprietário Peugeot 208, edição 16/17',
+  topicos: [
+    // Emergência
+    {
+      id: 'pneu', categoria: 'Emergência', titulo: 'Trocar um pneu furado', pagina: '110 a 114',
+      texto: 'Estepe e ferramentas ficam no porta-malas, embaixo do tapete. A bolsa de ferramentas (chave de roda, macaco com manivela, gancho de reboque e, nas rodas de liga, a peça que tira as capas dos parafusos) fica presa por uma cinta elástica no centro do estepe, que sai ao soltar o parafuso central.',
+      passos: [
+        'Pare em local plano e firme, ligue o pisca-alerta, puxe o freio de mão e coloque a alavanca em P (no manual, 1ª marcha). Todos fora do carro.',
+        'Coloque o triângulo atrás do carro: cerca de 50 m de dia, 80 m à noite e 150 m em rodovia.',
+        'Tire as capas dos parafusos, se houver, e afrouxe os parafusos com o carro ainda no chão.',
+        'Encaixe o macaco no ponto de apoio embaixo da carroceria mais próximo da roda (há um na frente e outro atrás de cada lado). Gire até a base tocar o chão, com o macaco bem na vertical.',
+        'Levante só o necessário, tire os parafusos e a roda e coloque o estepe.',
+        'Rosqueie os parafusos com a mão, dê um primeiro aperto, abaixe o carro, recolha o macaco e aperte de vez.',
+      ],
+      dicas: [
+        'Nunca fique embaixo do carro apoiado só no macaco.',
+        'Estepe de medida diferente: no máximo 80 km/h. Mande conferir o aperto e a calibragem logo depois.',
+        'Para guardar o pneu furado no lugar do estepe, tire antes a tampa central da roda.',
+      ],
+    },
+    {
+      id: 'chupeta', categoria: 'Emergência', titulo: 'Bateria arriada: partida com cabos (chupeta)', pagina: '130 a 132',
+      texto: 'A bateria fica no cofre do motor. O polo positivo (+) fica sob uma tampa plástica que levanta.',
+      passos: [
+        'Cabo vermelho: positivo (+) da bateria arriada no positivo (+) da bateria boa.',
+        'Cabo preto: negativo (–) da bateria boa num ponto de massa do motor do 208 (o suporte do motor indicado no manual), longe de peças que giram.',
+        'Dê a partida, espere a marcha lenta estabilizar e retire os cabos na ordem inversa.',
+      ],
+      dicas: [
+        'Câmbio automático: não tente pegar no tranco empurrando.',
+        'Depois de religar a bateria, ligue a ignição e espere 1 minuto antes da partida, para a eletrônica inicializar. Pode ser preciso reinicializar o controle da chave.',
+        'Para soltar a bateria, espere 2 minutos com a ignição desligada, feche vidros e portas e tire primeiro o negativo.',
+        'Carro parado por mais de um mês: o manual sugere desligar a bateria.',
+      ],
+    },
+    {
+      id: 'superaquecimento', categoria: 'Emergência', titulo: 'Motor esquentando', pagina: '26, 28 e 143',
+      texto: 'Ponteiro na zona vermelha, com a luz de temperatura e a luz STOP acesas: pare assim que for seguro.',
+      passos: [
+        'Pare, espere alguns minutos com o motor ligado e depois desligue.',
+        'Espere esfriar. Com o circuito sob pressão, o manual pede pelo menos uma hora antes de mexer.',
+        'Para completar: gire a tampa do reservatório duas voltas com cuidado para aliviar a pressão, tire a tampa e complete até MAXI com o líquido indicado pela Peugeot.',
+        'Se a luz voltar, não siga viagem: chame socorro.',
+      ],
+      dicas: ['A ventoinha pode ligar sozinha com a ignição desligada. Mantenha mãos e roupas longe.'],
+    },
+    {
+      id: 'cambio_travado', categoria: 'Emergência', titulo: 'Alavanca do automático presa em P', pagina: '74',
+      texto: 'Com pane elétrica ou bateria arriada, a alavanca pode não sair de P.',
+      passos: [
+        'Solte com cuidado o acabamento em volta da alavanca, para não quebrar as presilhas.',
+        'Aperte a trava de liberação (shift-lock) com uma chave de fenda e, ao mesmo tempo, tire a alavanca de P.',
+        'Recoloque o acabamento.',
+      ],
+      dicas: ['Uso normal: para sair de P, o motor precisa estar ligado e o pé no freio.'],
+    },
+    {
+      id: 'fusiveis', categoria: 'Emergência', titulo: 'Fusíveis', pagina: '122 a 129',
+      passos: [
+        'Caixa do painel: embaixo do painel, do lado esquerdo. Puxe a tampa pelo canto superior direito e depois pelo esquerdo. A pinça para tirar fusíveis fica presa atrás dessa tampa.',
+        'Caixa do porta-luvas: vidros elétricos e desembaçador traseiro.',
+        'Caixa do cofre do motor: ao lado da bateria, do lado direito. Feche bem a tampa depois.',
+        'Alguns da caixa do painel: F26 buzina (15 A), F27 lavadores (15 A), F22 travas (30 A), F16 tomada 12 V dianteira (15 A), F17 rádio (15 A).',
+        'Alguns do cofre: F18 e F19 farol alto direito e esquerdo (10 A), F16 luzes diurnas (15 A), F20 injeção e bomba de combustível (30 A), F02 pré-aquecimento do Flex Start (80 A).',
+      ],
+      dicas: [
+        'Antes de trocar, desligue a ignição e o que estiver ligado. Use sempre um fusível de mesma amperagem (mesma cor).',
+        'Se queimar de novo logo, há defeito no circuito: leve à oficina.',
+      ],
+    },
+    {
+      id: 'extintor', categoria: 'Emergência', titulo: 'Extintor de incêndio', pagina: '100',
+      texto: 'O extintor é opcional por lei (CONTRAN 556/2015) e o 208 sai de fábrica sem ele. Se quiser instalar, o lugar previsto é embaixo do banco do passageiro da frente.',
+    },
+    // Dia a dia
+    {
+      id: 'capo', categoria: 'Dia a dia', titulo: 'Abrir o capô', pagina: '138',
+      passos: [
+        'Abra a porta do motorista: com ela fechada a alavanca não funciona.',
+        'Puxe a alavanca embaixo do painel, do lado esquerdo.',
+        'Na frente do carro, levante a trava externa, erga o capô e prenda a vareta no encaixe.',
+      ],
+      dicas: ['Para fechar, guarde a vareta e solte o capô de uns 20 cm. Não empurre com as mãos: amassa.'],
+    },
+    {
+      id: 'oleo', categoria: 'Dia a dia', titulo: 'Conferir o óleo do motor', pagina: '143',
+      passos: [
+        'Carro no plano e motor frio. Use o indicador de nível do painel ou a vareta.',
+        'Na vareta, a marca A é o máximo (nunca passe dela) e a B é o mínimo.',
+        'Abaixo de B, complete pelo bocal com o óleo da especificação do seu motor.',
+      ],
+      dicas: ['Consumo de até 0,5 L a cada 1.000 km é aceitável pelo manual.', 'O manual proíbe aditivos no óleo do motor.'],
+    },
+    {
+      id: 'arrefecimento', categoria: 'Dia a dia', titulo: 'Líquido de arrefecimento', pagina: '143',
+      passos: [
+        'Confira com o motor frio: o nível fica perto de MAXI no reservatório.',
+        'Para completar, gire a tampa duas voltas, espere a pressão sair, tire a tampa e complete com o líquido indicado pela Peugeot.',
+      ],
+      dicas: ['Pelo manual, esse líquido não precisa ser trocado. Precisar completar sempre indica vazamento.'],
+    },
+    {
+      id: 'flex_start', categoria: 'Dia a dia', titulo: 'Partida a frio (Flex Start)', pagina: '139 e 142',
+      texto: 'O 208 1.6 16V não tem tanquinho de gasolina: ele aquece o etanol antes da partida.',
+      passos: [
+        'O sistema atua com mais de 85% de etanol no tanque e o motor abaixo de 18 °C. O aquecimento começa ao abrir a porta do motorista.',
+        'Ao ligar a ignição, se a luz de pré-aquecimento acender, espere apagar antes de dar a partida (até uns 30 segundos no frio intenso).',
+      ],
+      dicas: ['Abaixo de 5 °C, o manual não recomenda etanol puro; se usar, rode uns 10 a 15 minutos sem desligar o motor.'],
+    },
+    {
+      id: 'abastecer', categoria: 'Dia a dia', titulo: 'Abastecer', pagina: '141 e 142',
+      passos: [
+        'Desligue o motor, abra a portinhola e destrave a tampa com a chave do carro, girando para a esquerda. Pendure a tampa no gancho da portinhola.',
+        'Pare no 3º desarme da bomba.',
+        'Recoloque a tampa, gire a chave para a direita e retire. A chave só sai com a tampa no lugar.',
+      ],
+      dicas: [
+        'Tanque de cerca de 55 L. Quando a luz da reserva acende, restam uns 7 L, cerca de 50 km.',
+        'Abasteça pelo menos 10 L: menos que isso o marcador e a injeção não reconhecem bem.',
+        'Ao trocar de etanol para gasolina ou o contrário, rode uns 10 minutos (ou 5 km) sem desligar logo, para a injeção aprender o combustível.',
+        'Um chiado de ar ao abrir a tampa é normal.',
+      ],
+    },
+    {
+      id: 'pneus', categoria: 'Dia a dia', titulo: 'Calibragem e rodízio dos pneus', pagina: '137, 149 a 151',
+      texto: 'Calibre com os pneus frios, toda semana. As pressões do seu carro estão na etiqueta da coluna da porta do motorista, perto da fechadura: vazio, com carga e para menor consumo.',
+      passos: [
+        'Estepe: 44 psi (3,0 bar).',
+        'Tolerância de 3 psi para mais ou para menos. De 3 a 7 psi abaixo, só por pouco tempo; mais que isso é perigoso.',
+        'Rodízio a cada 10.000 km, trocando dianteiro com traseiro do mesmo lado, sem cruzar. Depois, confira balanceamento e alinhamento.',
+      ],
+      dicas: ['Pressão baixa aumenta o consumo. Os pneus de fábrica são de baixa resistência à rolagem.'],
+    },
+    {
+      id: 'freio', categoria: 'Dia a dia', titulo: 'Fluido de freio', pagina: '143 e 144',
+      texto: 'O nível fica perto da marca MAXI. Se baixou, o mais provável é desgaste das pastilhas ou lonas: leve para revisar os freios.',
+      dicas: ['Use fluido DOT 4.', 'Quem roda muito na cidade, em trechos curtos, gasta freio mais rápido: vale conferir entre as revisões.'],
+    },
+    {
+      id: 'lampadas', categoria: 'Dia a dia', titulo: 'Trocar lâmpadas', pagina: '115 a 121',
+      passos: [
+        'Faróis com guia de luz em LED: alto H1, baixo H7, seta PWY24W. Faróis sem LED: alto e baixo H7, seta PY21W. Neblina: PSX24W.',
+        'Farol baixo: pelo cofre do motor, puxe a lingueta da tampa de proteção, solte o conector, afaste a mola e troque.',
+        'Traseiras: freio P21W, seta PY21W, ré R10W, neblina P21W; terceira luz de freio e placa W5W. A lanterna sai por dentro do porta-malas, tirando a grade do revestimento lateral e a porca.',
+      ],
+      dicas: [
+        'Troque com a luz apagada há alguns minutos: queima.',
+        'Não toque no vidro da lâmpada. Use lâmpada anti-UV, da mesma referência.',
+        'Farol embaçado por dentro em dia frio ou úmido é normal e some com a luz acesa.',
+      ],
+    },
+    {
+      id: 'palhetas', categoria: 'Dia a dia', titulo: 'Palhetas do limpador', pagina: '133',
+      passos: [
+        'Até um minuto depois de desligar a ignição, acione o limpador: as palhetas param no meio do vidro.',
+        'Levante o braço, desencaixe a palheta e coloque a nova. A mais curta vai do lado do passageiro.',
+        'Ligue a ignição e acione o limpador de novo para recolher as palhetas.',
+      ],
+    },
+    {
+      id: 'controle', categoria: 'Dia a dia', titulo: 'Chave e controle', pagina: '38 e 39',
+      passos: [
+        'Pilha do controle: CR1620 de 3 V.',
+        'Controle sem resposta: desligue o carro, ponha a chave na posição de ignição e aperte logo o cadeado fechado por alguns segundos.',
+        'Sem bateria, a porta do motorista abre pela fechadura. As outras travam por um encaixe na lateral da porta, sob uma tampinha preta, usando a ponta da chave.',
+      ],
+      dicas: ['As portas travam sozinhas acima de 10 km/h. Para desligar ou ligar, segure o botão de travas do painel até o aviso.'],
+    },
+    {
+      id: 'criancas', categoria: 'Dia a dia', titulo: 'Trava para crianças', pagina: '109',
+      texto: 'Na borda de cada porta traseira há um comando vermelho. Gire com a chave do carro até o fim: para a esquerda na porta esquerda, para a direita na porta direita. A porta deixa de abrir por dentro. Gire ao contrário para soltar.',
+    },
+    {
+      id: 'revisao', categoria: 'Dia a dia', titulo: 'Aviso de revisão (chave) no painel', pagina: '29 e 30',
+      texto: 'Faltando menos de 1.000 km, a chave inglesa acende no painel e a tela mostra quanto falta. Revisão vencida: a chave pisca ao ligar e depois fica acesa.',
+      passos: [
+        'Para zerar: desligue a ignição, segure o botão que zera o hodômetro parcial e ligue a ignição.',
+        'Solte quando a contagem chegar a "=0". A chave some.',
+      ],
+      dicas: ['O aviso também conta tempo. Siga o plano deste app, que considera km e meses de cada item.'],
+    },
+    {
+      id: 'cambio_auto', categoria: 'Dia a dia', titulo: 'Câmbio automático: uso', pagina: '70 a 72',
+      passos: [
+        'Partida só em P ou N, com o freio de mão puxado.',
+        'Para sair de P: motor ligado e pé no freio. Em R, D ou M o carro anda sozinho em marcha lenta.',
+        'Tecla S: modo esportivo. Tecla ECO: troca mais cedo para gastar menos (desliga quando o carro é desligado).',
+        'M: trocas manuais, empurrando a alavanca para + ou puxando para –.',
+      ],
+      dicas: ['Nunca engate N andando, nem P ou R sem o carro totalmente parado.', 'Ladeira: rodas viradas para a guia, freio de mão e alavanca em P.'],
+    },
+    // Luzes do painel
+    {
+      id: 'luz_stop', categoria: 'Luzes do painel', titulo: 'Luz STOP', pagina: '24',
+      texto: 'Acende junto com outra luz, ligada à pressão do óleo ou à temperatura do motor. Pare assim que for seguro, desligue e chame a assistência.',
+    },
+    {
+      id: 'luz_oleo', categoria: 'Luzes do painel', titulo: 'Luz da pressão do óleo', pagina: '26',
+      texto: 'Acesa com o motor ligado: falha na lubrificação. Pare logo e desligue o motor; seguir pode fundir o motor.',
+    },
+    {
+      id: 'luz_injecao', categoria: 'Luzes do painel', titulo: 'Luz do motor (autodiagnóstico)', pagina: '25',
+      texto: 'Fixa: falha no sistema antipoluição, procure a oficina em breve. Piscando: falha no controle do motor, com risco de destruir o catalisador; procure a oficina o quanto antes.',
+    },
+    {
+      id: 'luz_bateria', categoria: 'Luzes do painel', titulo: 'Luz da bateria', pagina: '26',
+      texto: 'Acesa com o motor ligado: a bateria não está carregando. Pode ser terminal sujo ou solto, ou correia do alternador frouxa ou partida.',
+    },
+    {
+      id: 'luz_freio', categoria: 'Luzes do painel', titulo: 'Luz do freio', pagina: '23 e 25',
+      texto: 'Com o freio de mão solto, indica nível do fluido muito baixo: pare. Acesa junto com a luz do ABS, falhou a distribuição de frenagem: pare também.',
+    },
+    {
+      id: 'luz_temp', categoria: 'Luzes do painel', titulo: 'Temperatura do motor', pagina: '26 e 28',
+      texto: 'Ponteiro na zona normal: tudo certo. Na zona vermelha, com a luz de temperatura e a STOP: veja "Motor esquentando".',
+    },
+    {
+      id: 'luz_airbag', categoria: 'Luzes do painel', titulo: 'Airbag, ABS e direção', pagina: '25 e 27',
+      texto: 'Airbag aceso depois da partida: um dos airbags pode não funcionar. ABS aceso: o freio funciona, mas sem antitravamento. Luz da direção: falha na assistência; siga devagar até a oficina.',
+    },
+    {
+      id: 'luz_service', categoria: 'Luzes do painel', titulo: 'Luz Service e pé no freio', pagina: '23 e 24',
+      texto: 'Service acesa por um tempo: alerta menor, leia a mensagem na tela (nível de óleo, direção etc.). Fixa: alerta maior, procure a oficina. O símbolo do pé no freio pede o pedal pressionado para dar a partida ou tirar de P.',
+    },
+    // Curiosidades
+    {
+      id: 'ficha', categoria: 'Curiosidades', titulo: 'Ficha técnica (1.6 16V Flex Start)', pagina: '146 a 148',
+      passos: [
+        '1.587 cm³, 4 cilindros, 16 válvulas.',
+        'Potência: 115 cv com gasolina e 122 cv com etanol.',
+        'Torque: 152 Nm (15,5 kgfm) com gasolina e 161 Nm (16,4 kgfm) com etanol, a 4.000 rpm.',
+        'Marcha lenta: 750 rpm.',
+        'Comprimento: 3,97 m. Entre-eixos: 2,54 m.',
+      ],
+    },
+    {
+      id: 'capacidades', categoria: 'Curiosidades', titulo: 'Capacidades e fluidos', pagina: '141, 143 e 146',
+      passos: [
+        'Óleo do motor: 3,25 L com troca do filtro.',
+        'Câmbio automático: 5,5 L; manual: 2,0 L. Nos dois, sem troca prevista pelo manual.',
+        'Tanque: cerca de 55 L, com uns 7 L de reserva.',
+        'Freio: DOT 4. Arrefecimento: líquido indicado pela Peugeot, sem troca prevista.',
+      ],
+    },
+    {
+      id: 'chassi', categoria: 'Curiosidades', titulo: 'Onde fica o número do chassi', pagina: '149',
+      passos: [
+        'Gravado na carroceria, sobre o suporte do amortecedor.',
+        'Na travessa de baixo do para-brisa, visível por fora.',
+        'Em etiquetas na coluna da porta do passageiro, embaixo do banco do passageiro e no cofre do motor.',
+      ],
+    },
+    {
+      id: 'lavagem', categoria: 'Curiosidades', titulo: 'Lavar o motor', pagina: '139',
+      texto: 'O manual proíbe lavar o cofre do motor com jato de alta pressão: pode danificar a parte elétrica.',
+    },
+  ],
+};
+
+const TOPICOS_UNIVERSAIS =['pneu', 'chupeta', 'reboque', 'fusiveis', 'capo', 'pneus', 'lampadas', 'luz_oleo', 'luz_injecao', 'luz_bateria', 'luz_freio', 'luz_temp', 'luz_airbag'];
 
 /** Dicas que valem para qualquer carro, para clientes cujo modelo ainda não tem guia. */
 export const GUIA_GENERICO: GuiaModelo = {
@@ -428,7 +694,7 @@ export const GUIA_GENERICO: GuiaModelo = {
     .map((t) => ({ ...t, pagina: undefined })),
 };
 
-const GUIAS: readonly GuiaModelo[] = [GUIA_ASTRA, GUIA_VECTRA, GUIA_GENERICO];
+const GUIAS: readonly GuiaModelo[] = [GUIA_ASTRA, GUIA_VECTRA, GUIA_208, GUIA_GENERICO];
 
 export function guiaDoCatalogo(catalogo: string): GuiaModelo {
   return GUIAS.find((g) => g.catalogo === catalogo) ?? GUIA_GENERICO;

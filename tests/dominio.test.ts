@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { somarMeses, diasEntre } from '../src/domain/datas';
 import { kmDeTexto, reaisParaCentavos } from '../src/domain/formato';
 import { pontoAtual, pontosKm, ritmo, validarNovaLeitura } from '../src/domain/km';
-import { calcularPainel as calc } from '../src/domain/painel';
-import { CATALOGO_ASTRA, CATALOGO_GENERICO, CATALOGO_VECTRA, CATALOGOS, catalogoEfetivo, obterCatalogo } from '../src/domain/catalogo';
+import { calcularPainel as calc, itemAtivo } from '../src/domain/painel';
+import { CATALOGO_208, CATALOGO_ASTRA, CATALOGO_GENERICO, CATALOGO_VECTRA, CATALOGOS, catalogoEfetivo, obterCatalogo } from '../src/domain/catalogo';
 import { CONFIG_PADRAO, type Dados, type LeituraKm, type Servico } from '../src/domain/types';
 
 const calcularPainel = (d: Dados, hoje: string) => calc(d, hoje, CATALOGO_ASTRA);
@@ -235,6 +235,20 @@ describe('catálogos por modelo', () => {
     // itens do mesmo sistema ficam juntos
     const sistemas = CATALOGO_VECTRA.itens.map((i) => i.sistema);
     expect(sistemas.filter((s, i) => s !== sistemas[i - 1]).length).toBe(new Set(sistemas).size);
+  });
+  it('208: revisão de 10.000 km, correia a 80.000 e peças GM desligadas sem perder o id', () => {
+    const d = base();
+    const p = calc(d, '2026-12-05', CATALOGO_208);
+    const item = (id: string) => p.itens.find((i) => i.item.id === id);
+    expect(item('oleo_motor')?.intervaloKm).toBe(10000);
+    expect(item('correia_dentada')).toMatchObject({ intervaloKm: 80000, intervaloMeses: 60 });
+    expect(item('liquido_arrefecimento')?.item.acao).toBe('verificar');
+    expect(CATALOGO_208.itens.map((i) => i.id)).toContain('prefiltro_gargalo');
+    const cfg = d.config;
+    const gargalo = CATALOGO_208.itens.find((i) => i.id === 'prefiltro_gargalo')!;
+    expect(itemAtivo(gargalo, undefined, cfg)).toBe(false);
+    expect(itemAtivo(gargalo, { itemId: 'prefiltro_gargalo', ativo: true }, cfg)).toBe(true);
+    expect(itemAtivo(CATALOGO_208.itens.find((i) => i.id === 'velas')!, undefined, cfg)).toBe(true);
   });
   it('plano escolhido em Mais vence o da licença; escolha inválida volta ao da licença', () => {
     expect(catalogoEfetivo(undefined, 'astra-2007-flex-gnv').id).toBe('astra-2007-flex-gnv');

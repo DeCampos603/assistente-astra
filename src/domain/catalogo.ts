@@ -147,54 +147,47 @@ export const CATALOGO_VECTRA: Catalogo = {
 };
 
 /**
- * Peugeot 208 1.6 16V Flex Start (motor EC5, sem tanquinho), 2015-2019, manual ou automático.
- * Fontes: manual do proprietário 208 ed. 16/17 (selo MP, págs. 137 e 143-146); revisões a cada
- * 10.000 km ou 12 meses pela tabela de revisões Peugeot (selo Peugeot). O manual remete os prazos
- * de troca ao "Manual de Manutenção e Garantia", que não temos: esses itens usam referência de
- * oficina para o EC5 (selo PR) e devem ser conferidos no livrete do carro.
+ * Peugeot 208 1.6 16V Flex Start, 2015-2019, manual ou automático.
+ * Regra do dono: só entra prazo que está no manual do proprietário 208 ed. 16/17 (selo MP).
+ * Esse manual remete os prazos de troca ao "Manual de Manutenção e Garantia" (livrete), então
+ * quase todo item fica sem intervalo e o cliente informa o prazo em "Definir intervalo".
+ * O id dos itens continua igual ao do plano base para manter backups compatíveis.
  */
-const AJUSTES_208: Record<string, Partial<ItemCatalogo>> = {
-  oleo_motor: { km: 10000, meses: 12, kmSevero: 5000, mesesSevero: 6, fonte: 'Peugeot', nota: '3,25 L com filtro. Use o óleo da especificação Peugeot indicada no livrete (de fábrica, 5W30 sintético). Manual: sem aditivos no óleo.' },
-  filtro_oleo: { km: 10000, meses: 12, kmSevero: 5000, mesesSevero: 6, fonte: 'MP', nota: 'Manual: trocar a cada troca de óleo.' },
-  vazamentos_motor: { km: 10000, meses: 12, fonte: 'MP', nota: 'Manual: consumo de até 0,5 L de óleo a cada 1.000 km é aceitável.' },
-  correia_dentada: { km: 80000, meses: 60, fonte: 'PR', nota: 'Motor EC5 usa correia. 80.000 km é a referência de oficina; o prazo em anos não foi encontrado (5 anos é margem de segurança). Confirme no livrete.' },
-  bomba_agua: { km: 80000, meses: 60, nota: 'Trocar junto com a correia dentada.' },
-  correias_acessorios: { km: 20000, meses: 24, acao: 'verificar', nome: 'Correia de acessórios (inspecionar e trocar se preciso)', fonte: 'PR', nota: 'Trincas, ruído ou folga: trocar. Muitas oficinas trocam junto com a dentada.' },
-  compressao: { meses: 24, nota: 'Sem GNV, a cada 2 anos ou se o motor perder força.' },
-  velas: { km: 50000, meses: 60, fonte: 'PR', nota: 'Motor 16V: 4 velas. 50.000 km é a referência de oficina para o EC5; confirme no livrete. Com GNV: limpar ~5.000 km.' },
-  cabos_bobina: { nome: 'Bobinas de ignição', km: 50000, meses: 60, nota: 'Motor com bobina individual por vela: verificar a cada troca de velas.' },
-  filtro_ar: { km: 20000, meses: 24, kmSevero: 10000, mesesSevero: 12, fonte: 'PR / MP', nota: 'Manual: em uso urbano ou com poeira, trocar na metade do prazo.' },
-  filtro_combustivel: { km: 20000, meses: 24, fonte: 'PR', nota: 'Referência de oficina para o EC5; confirme no livrete.' },
-  prefiltro_gargalo: { naoAplica: true, fonte: 'MP', nota: 'Peça do plano GM. O 208 não tem: item desligado.' },
-  prefiltro_bomba: { naoAplica: true, fonte: 'MP', nota: 'Peça do plano GM. No 208 a bomba e o filtro do tanque entram em "Bicos, bomba e sonda".' },
-  liquido_arrefecimento: { acao: 'verificar', nome: 'Nível e estado do líquido de arrefecimento', km: 10000, meses: 12, fonte: 'MP', nota: 'Manual: não precisa trocar. Complete só com o líquido indicado pela Peugeot.' },
-  arrefecimento_componentes: { km: 10000, meses: 12 },
-  oleo_cambio: { nome: 'Câmbio (vazamentos e funcionamento)', km: 10000, meses: 12, fonte: 'MP', nota: 'Manual: manual ou automático, sem troca de óleo. Automático: 5,5 L; manual: 2,0 L.' },
-  pastilhas_discos: { km: 10000, meses: 12, fonte: 'Peugeot', nota: 'Manual: nível do fluido baixando indica pastilhas gastas.' },
-  lonas_tambores: { nome: 'Freios traseiros', km: 20000, meses: 24, fonte: 'PR', nota: 'Lonas e tambores, ou pastilhas e discos, conforme a versão.' },
-  fluido_freio: { km: 30000, meses: 24, fonte: 'PR', nota: 'DOT 4. O manual remete ao livrete; 2 anos é o prazo usual.' },
-  freio_estacionamento: { km: 10000, meses: 12, fonte: 'MP', nota: 'Manual: curso longo da alavanca ou perda de força pede regulagem mesmo entre revisões.' },
-  direcao_fluido: { km: 10000, meses: 12, fonte: 'PR', nota: 'Se a direção do seu for elétrica, marque "Não se aplica".' },
-  direcao_folgas: { km: 20000, meses: 24 },
-  amortecedores: { km: 10000, meses: 12 },
-  suspensao_buchas: { km: 10000, meses: 12 },
-  rodizio: { km: 10000, meses: 12, fonte: 'MP', nota: 'Manual: mantenha cada pneu do mesmo lado (dianteiro com traseiro), sem cruzar.' },
-  pneus_desgaste: { km: 10000, meses: 12, fonte: 'MP / PR', nota: 'Pressão na etiqueta da coluna da porta do motorista. Estepe: 44 psi.' },
-  filtro_antipolen: { km: 20000, meses: 12, kmSevero: 10000, fonte: 'PR / MP', nota: 'Manual: em uso urbano ou com poeira, trocar na metade do prazo.' },
-  ar_funcionamento: { km: 10000, meses: 12 },
-  scanner_iluminacao: { km: 10000, meses: 12, nota: 'Inclui zerar o aviso de revisão (chave inglesa) no painel.' },
-  cintos_corrosao: { km: 10000, meses: 12 },
-};
+const SEM_PRAZO_208 = 'Prazo não consta no manual do proprietário. Toque em "Definir intervalo" e use o do livrete de manutenção ou o da sua oficina.';
 
-/** Itens que só existem no plano do 208. */
-const EXTRAS_208: readonly ItemCatalogo[] = [
-  { id: 'oleo_cambio_automatico', sistema: 'Transmissão', nome: 'Óleo do câmbio automático', acao: 'trocar', km: 60000, meses: 60, risco: 4, fonte: 'PR', nota: 'O manual diz que não precisa trocar. Oficinas de câmbio automático recomendam trocar perto de 60.000 km, com o fluido específico. Câmbio manual ou se preferir seguir só o manual: marque "Não se aplica".' },
-];
+/** Só o que o manual do 208 diz sobre cada item; o resto do texto do plano base não se aplica. */
+const MANUAL_208: Record<string, Partial<ItemCatalogo>> = {
+  oleo_motor: { nota: 'Manual (págs. 143 e 146): 3,25 L com troca do filtro; proibido usar aditivos no óleo; o tipo de óleo está no livrete.' },
+  filtro_oleo: { nota: 'Manual (pág. 144): trocar o filtro a cada troca de óleo.' },
+  vazamentos_motor: { nota: 'Manual (pág. 143): consumo de até 0,5 L de óleo a cada 1.000 km; conferir o nível regularmente.' },
+  liquido_arrefecimento: { acao: 'verificar', nome: 'Nível do líquido de arrefecimento', nota: 'Manual (pág. 143): este líquido não precisa ser trocado. Complete só com o líquido indicado pela Peugeot.' },
+  oleo_cambio: { nome: 'Câmbio (vazamentos e funcionamento)', nota: 'Manual (págs. 144 e 146): câmbio manual e automático sem troca de óleo; a periodicidade de verificação está no livrete. Automático: 5,5 L; manual: 2,0 L.' },
+  pastilhas_discos: { nota: 'Manual (pág. 144): nível do fluido de freio baixando indica pastilhas gastas; em uso urbano, pode ser preciso verificar entre revisões.' },
+  lonas_tambores: { nome: 'Freios traseiros' },
+  fluido_freio: { nota: 'Manual (pág. 143): fluido DOT 4.' },
+  freio_estacionamento: { nota: 'Manual (pág. 144): curso longo da alavanca ou perda de força pede regulagem mesmo entre revisões.' },
+  filtro_ar: { nota: 'Manual (pág. 144): em uso urbano ou com poeira, trocar na metade do prazo.' },
+  filtro_antipolen: { nota: 'Manual (pág. 144): em uso urbano ou com poeira, trocar na metade do prazo.' },
+  pneus_desgaste: { nota: 'Manual (págs. 149 a 151): pressão na etiqueta da coluna da porta do motorista, conferida a frio toda semana. Estepe: 44 psi.' },
+  cabos_bobina: { nome: 'Bobina e cabos de ignição' },
+  bateria: { nota: 'Manual (pág. 144): bateria sem manutenção; verificar limpeza e aperto dos terminais.' },
+  prefiltro_gargalo: { naoAplica: true, nota: 'Peça do plano GM, não citada no manual do 208: item desligado.' },
+  prefiltro_bomba: { naoAplica: true, nota: 'Peça do plano GM, não citada no manual do 208: item desligado.' },
+};
 
 export const CATALOGO_208: Catalogo = {
   id: 'peugeot-208-1-6-16v-2015-2019',
   nome: 'Peugeot 208 1.6 16V Flex Start (2015-2019)',
-  itens: comSistemaAgrupado([...ITENS_ASTRA.map((i) => ({ ...i, ...AJUSTES_208[i.id] })), ...EXTRAS_208]),
+  itens: ITENS_ASTRA.map((i): ItemCatalogo => {
+    // Inspeção e requalificação do GNV são regra do Inmetro, valem para qualquer carro.
+    if (i.fonte === 'Inmetro') return i;
+    const base: ItemCatalogo = { id: i.id, sistema: i.sistema, nome: i.nome, acao: i.acao, risco: i.risco, fonte: 'a definir', nota: SEM_PRAZO_208 };
+    if (i.id === 'rodizio') return { ...base, km: 10000, fonte: 'MP', nota: 'Manual (pág. 137): a cada 10.000 km, trocando dianteiro com traseiro do mesmo lado, sem cruzar. Depois, balanceamento e alinhamento.' };
+    const doManual = MANUAL_208[i.id];
+    if (!doManual) return base;
+    const nota = doManual.naoAplica || !doManual.nota ? doManual.nota ?? SEM_PRAZO_208 : `${doManual.nota} ${SEM_PRAZO_208}`;
+    return { ...base, ...doManual, fonte: doManual.nota ? 'MP' : 'a definir', nota };
+  }),
 };
 
 export const CATALOGOS: readonly Catalogo[] = [CATALOGO_GENERICO, CATALOGO_ASTRA, CATALOGO_VECTRA, CATALOGO_208];

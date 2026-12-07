@@ -14,7 +14,7 @@ export const ROTULO_ESTADO: Record<EstadoItem, string> = {
   em_breve: 'Vence em breve',
   sem_historico: 'Sem histórico',
   em_dia: 'Em dia',
-  sem_intervalo: 'Sem intervalo',
+  sem_intervalo: 'Definir intervalo',
 };
 
 export const chip = (e: EstadoItem): Bruto => html`<span class="chip ${e}">${ROTULO_ESTADO[e]}</span>`;
@@ -63,6 +63,7 @@ function anel(s: SituacaoItem | undefined): Bruto {
 
 export function telaPainel(): Bruto {
   const { painel: p, dados } = atual();
+  const semPrazo = p.itens.filter((s) => s.estado === 'sem_intervalo').length;
   const r = p.ritmo;
   const pontos = pontosKm(dados).sort(compararPontos).reverse();
   const vencidas = p.fila.filter((s) => s.estado === 'vencida').length;
@@ -96,6 +97,9 @@ export function telaPainel(): Bruto {
       : html`<p class="vazio">${ICONES.check} Nada vencido ou vencendo nos próximos ${formatarKm(dados.config.limiteKmBreve)} / ${dados.config.limiteDiasBreve} dias.</p>`}
     ${p.semHistorico.length
       ? html`<a class="aviso" href="#manutencao?f=sem_historico"><span><strong class="mono">${p.semHistorico.length}</strong> itens sem histórico. Informe quando foram feitos ou marque "não se aplica".</span>${ICONES.seta}</a>`
+      : ''}
+    ${semPrazo
+      ? html`<a class="aviso" href="#manutencao?f=definir"><span><strong class="mono">${semPrazo}</strong> itens sem intervalo: o manual do seu carro não traz esses prazos. Toque para definir com o livrete ou sua oficina.</span>${ICONES.seta}</a>`
       : ''}
   </section>
 
